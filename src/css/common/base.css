@@ -1,0 +1,50 @@
+/* ==========================================================================
+   공통 기본 클래스: 화면 읽기 전용 글자, 아이콘 크기, 애니메이션
+   ========================================================================== */
+
+/* 화면에는 안 보이고 화면 읽기 프로그램만 읽는 글자 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* 아이콘(svg) 크기 */
+.icon-xs { width: 0.875rem; height: 0.875rem; flex-shrink: 0; }
+.icon { width: 1rem; height: 1rem; flex-shrink: 0; }
+.icon-md { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+.icon-lg { width: 1.5rem; height: 1.5rem; flex-shrink: 0; }
+.icon-xl { width: 2rem; height: 2rem; flex-shrink: 0; }
+
+/* 빙글빙글 도는 로딩 아이콘 */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.spin { animation: spin 1s linear infinite; }
+
+/* 토스트 / 팝업 등장 효과 (움직임 줄이기 설정 시 끔) */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes dialog-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+.toast-in { animation: toast-in 180ms ease-out; }
+dialog[open].dialog-in { animation: dialog-in 160ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .toast-in,
+  dialog[open].dialog-in { animation: none; }
+}
+
+/* 공통 글자 색 */
+.text-muted { color: var(--gray-500); }
+.text-danger { color: var(--red-600); }
+.text-success { color: var(--green-700); }

@@ -45,8 +45,7 @@ export interface SearchBoxProps {
   className?: string;
 }
 
-const gridCols = { 1: "md:grid-cols-1", 2: "md:grid-cols-2", 3: "md:grid-cols-3" } as const;
-const colSpanClass = { 1: "md:col-span-1", 2: "md:col-span-2", 3: "md:col-span-3" } as const;
+// 스타일: src/css/common/components/search-box.css
 
 /**
  * 게시판 상단 검색 영역.
@@ -111,16 +110,16 @@ export function SearchBox({
         );
       case "keyword":
         return (
-          <div className="flex gap-2">
+          <div className="search-box__keyword">
             <Select
-              containerClassName="w-32 shrink-0"
+              containerClassName="search-box__keyword-type"
               aria-label={labelText(f.label)}
               options={f.options}
               value={str(f.typeName) || null}
               onChange={(v) => set(f.typeName, v ?? "")}
             />
             <Input
-              containerClassName="flex-1"
+              containerClassName="search-box__keyword-input"
               aria-label={labelText(f.label)}
               value={str(f.name)}
               placeholder={f.placeholder ?? t("ui.search.keywordPlaceholder")}
@@ -157,19 +156,19 @@ export function SearchBox({
   };
 
   return (
-    <form role="search" onSubmit={submit} className={cn("rounded-lg border border-gray-200 bg-white", className)}>
-      <div className={cn("grid grid-cols-1 gap-px overflow-hidden rounded-t-lg bg-gray-200", gridCols[columns])}>
+    <form role="search" onSubmit={submit} className={cn("search-box", className)}>
+      <div className={cn("search-box__grid", `search-box__grid--cols-${columns}`)}>
         {fields.map((f) => (
-          <div key={f.name} className={cn("flex bg-white", colSpanClass[Math.min(f.colSpan ?? 1, columns) as 1 | 2 | 3])}>
-            <div className="flex w-24 shrink-0 items-center bg-gray-50 px-3 text-sm font-medium text-gray-700 sm:w-28">{f.label}</div>
-            <div className="flex min-h-12 min-w-0 flex-1 items-center px-3 py-2">
-              <div className="w-full">{renderControl(f)}</div>
+          <div key={f.name} className={cn("search-box__item", `search-box__item--span-${Math.min(f.colSpan ?? 1, columns)}`)}>
+            <div className="search-box__label">{f.label}</div>
+            <div className="search-box__control">
+              <div className="search-box__control-inner">{renderControl(f)}</div>
             </div>
           </div>
         ))}
-        {filler > 0 && <div className={cn("hidden bg-white md:block", colSpanClass[filler as 1 | 2])} />}
+        {filler > 0 && <div className={cn("search-box__filler", `search-box__item--span-${filler}`)} />}
       </div>
-      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-gray-200 px-3 py-2.5">
+      <div className="search-box__buttons">
         {actions}
         <Button variant="secondary" onClick={reset} disabled={loading}>
           {t("ui.search.reset")}
@@ -186,7 +185,7 @@ const labelText = (label: ReactNode) => (typeof label === "string" ? label : und
 
 function SearchIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+    <svg viewBox="0 0 24 24" className="icon" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
       <circle cx="11" cy="11" r="7" />
       <path d="m20 20-3.5-3.5" />
     </svg>

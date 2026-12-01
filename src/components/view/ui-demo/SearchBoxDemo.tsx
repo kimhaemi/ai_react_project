@@ -82,7 +82,7 @@ export default function SearchBoxDemo() {
       </DemoSection>
 
       <DemoSection title="실제 적용" description="공지사항 게시판(/notice) 상단 검색 영역도 이 컴포넌트로 만들었습니다.">
-        <Link href="/notice" className="text-sm text-blue-600 hover:underline">
+        <Link href="/notice" className="demo-link demo-text">
           공지사항 게시판으로 이동 →
         </Link>
       </DemoSection>

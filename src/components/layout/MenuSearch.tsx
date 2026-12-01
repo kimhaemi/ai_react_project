@@ -50,8 +50,8 @@ export default function MenuSearch() {
   const showList = open && query.trim() !== "";
 
   return (
-    <div className="relative w-full max-w-md">
-      <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-gray-400" />
+    <div className="menu-search">
+      <SearchIcon className="menu-search__icon" />
       <input
         ref={inputRef}
         type="search"
@@ -69,16 +69,16 @@ export default function MenuSearch() {
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
         onKeyDown={onKeyDown}
-        className="w-full rounded-md border border-gray-300 bg-gray-50 py-1.5 pr-3 pl-9 text-sm outline-none focus:border-blue-500 focus:bg-white"
+        className="menu-search__input"
       />
       {showList && (
         <ul
           id="menu-search-results"
           role="listbox"
-          className="absolute top-full right-0 left-0 z-50 mt-1 overflow-hidden rounded-md border border-gray-200 bg-white py-1 shadow-lg"
+          className="menu-search__list"
         >
           {results.length === 0 ? (
-            <li className="px-3 py-2 text-sm text-gray-500">{t("header.searchEmpty")}</li>
+            <li className="menu-search__empty">{t("header.searchEmpty")}</li>
           ) : (
             results.map((r, i) => (
               <li
@@ -91,11 +91,11 @@ export default function MenuSearch() {
                   go(r.href);
                 }}
                 onMouseEnter={() => setActive(i)}
-                className={`cursor-pointer px-3 py-2 text-sm ${i === active ? "bg-blue-50 text-blue-700" : "text-gray-700"}`}
+                className={i === active ? "menu-search__item menu-search__item--active" : "menu-search__item"}
               >
-                <span className="font-medium">{r.path.at(-1)}</span>
+                <span className="menu-search__name">{r.path.at(-1)}</span>
                 {r.path.length > 1 && (
-                  <span className="ml-2 text-xs text-gray-400">{r.path.slice(0, -1).join(" › ")}</span>
+                  <span className="menu-search__path">{r.path.slice(0, -1).join(" › ")}</span>
                 )}
               </li>
             ))

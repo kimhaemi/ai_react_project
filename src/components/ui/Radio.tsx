@@ -37,30 +37,25 @@ export function RadioGroup<V extends string = string>({
   return (
     <fieldset
       role="radiogroup"
-      className={cn("flex flex-col gap-1.5", className)}
+      className={cn("field", className)}
       aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
     >
       {label && (
-        <legend className="mb-1.5 text-sm font-medium text-gray-700">
+        <legend className="field__legend">
           {label}
-          {required && <span className="ml-0.5 text-red-500">*</span>}
+          {required && <span className="field__required">*</span>}
         </legend>
       )}
 
       {variant === "button" ? (
-        <div className="inline-flex w-fit overflow-hidden rounded-md border border-gray-300">
-          {options.map((o, i) => {
+        <div className="segment">
+          {options.map((o) => {
             const checked = value === o.value;
             const off = disabled || o.disabled;
             return (
               <label
                 key={o.value}
-                className={cn(
-                  "relative flex h-9 items-center px-4 text-sm transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-300",
-                  i > 0 && "border-l border-gray-300",
-                  checked ? "bg-blue-600 text-white" : "bg-white text-gray-700 hover:bg-gray-50",
-                  off ? "cursor-not-allowed opacity-50" : "cursor-pointer",
-                )}
+                className={cn("segment__item", checked && "segment__item--checked", off && "segment__item--disabled")}
               >
                 <input
                   type="radio"
@@ -77,13 +72,13 @@ export function RadioGroup<V extends string = string>({
           })}
         </div>
       ) : (
-        <div className={cn("flex gap-x-5 gap-y-2", direction === "column" ? "flex-col" : "flex-wrap")}>
+        <div className={cn("choice-group", direction === "column" && "choice-group--column")}>
           {options.map((o) => {
             const off = disabled || o.disabled;
             return (
               <label
                 key={o.value}
-                className={cn("inline-flex items-start gap-2 text-sm", off ? "cursor-not-allowed opacity-50" : "cursor-pointer")}
+                className={cn("choice", off && "choice--disabled")}
               >
                 <input
                   type="radio"
@@ -92,11 +87,11 @@ export function RadioGroup<V extends string = string>({
                   checked={value === o.value}
                   disabled={off}
                   onChange={() => onChange(o.value)}
-                  className="mt-0.5 size-4 shrink-0 cursor-[inherit] accent-blue-600"
+                  className="choice__input"
                 />
-                <span className="flex flex-col">
-                  <span className="text-gray-800">{o.label}</span>
-                  {o.description && <span className="text-xs text-gray-500">{o.description}</span>}
+                <span className="choice__text">
+                  <span className="choice__label">{o.label}</span>
+                  {o.description && <span className="choice__desc">{o.description}</span>}
                 </span>
               </label>
             );

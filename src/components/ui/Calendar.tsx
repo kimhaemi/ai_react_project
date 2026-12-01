@@ -64,19 +64,19 @@ function MonthGrid({ month, focused, onMoveFocus, onFocusSync, onPick, onHover, 
   };
 
   return (
-    <div ref={gridRef} role="grid" onKeyDown={onKeyDown} onMouseLeave={() => onHover?.(null)} className="w-[17.5rem]">
-      <div role="row" className="mb-1 grid grid-cols-7">
+    <div ref={gridRef} role="grid" onKeyDown={onKeyDown} onMouseLeave={() => onHover?.(null)} className="calendar__month">
+      <div role="row" className="calendar__weekdays">
         {weekdays.map((w, i) => (
           <div
             key={i}
             role="columnheader"
-            className={cn("py-1 text-center text-xs font-medium", i === 0 ? "text-red-500" : i === 6 ? "text-blue-500" : "text-gray-500")}
+            className={cn("calendar__weekday", i === 0 && "calendar__weekday--sun", i === 6 && "calendar__weekday--sat")}
           >
             {w}
           </div>
         ))}
       </div>
-      <div className="grid grid-cols-7 gap-y-1">
+      <div className="calendar__days">
         {days.map((d) => {
           const outside = d.slice(0, 7) !== month.slice(0, 7);
           const disabled = isDisabled(d);
@@ -89,10 +89,10 @@ function MonthGrid({ month, focused, onMoveFocus, onFocusSync, onPick, onHover, 
               role="gridcell"
               aria-selected={!!active}
               className={cn(
-                "flex justify-center",
-                s.inRange && !outside && "bg-blue-50",
-                s.rangeStart && !outside && s.inRange && "rounded-l-full",
-                s.rangeEnd && !outside && s.inRange && "rounded-r-full",
+                "calendar__cell",
+                s.inRange && !outside && "calendar__cell--in-range",
+                s.rangeStart && !outside && s.inRange && "calendar__cell--range-start",
+                s.rangeEnd && !outside && s.inRange && "calendar__cell--range-end",
               )}
             >
               <button
@@ -106,15 +106,14 @@ function MonthGrid({ month, focused, onMoveFocus, onFocusSync, onPick, onHover, 
                 onMouseEnter={() => !disabled && onHover?.(d)}
                 onFocus={() => d !== focused && onFocusSync(d)}
                 className={cn(
-                  "relative flex size-9 items-center justify-center rounded-full text-sm transition outline-none",
-                  "focus-visible:ring-2 focus-visible:ring-blue-400",
-                  outside && !active && "opacity-40",
+                  "calendar__day",
+                  outside && !active && "calendar__day--outside",
                   disabled
-                    ? "cursor-not-allowed text-gray-300 line-through"
+                    ? "calendar__day--disabled"
                     : active
-                      ? "bg-blue-600 font-semibold text-white"
-                      : cn("hover:bg-gray-100", dow === 0 ? "text-red-500" : dow === 6 ? "text-blue-600" : "text-gray-800"),
-                  d === todayStr && !active && "font-bold ring-1 ring-blue-300",
+                      ? "calendar__day--active"
+                      : dow === 0 ? "calendar__day--sun" : dow === 6 && "calendar__day--sat",
+                  d === todayStr && !active && "calendar__day--today",
                 )}
               >
                 {Number(d.slice(8))}
@@ -129,7 +128,7 @@ function MonthGrid({ month, focused, onMoveFocus, onFocusSync, onPick, onHover, 
 
 function Chevron({ d }: { d: string }) {
   return (
-    <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg viewBox="0 0 24 24" className="icon" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d={d} />
     </svg>
   );
@@ -144,18 +143,18 @@ function MonthHeader({
 }) {
   const { t, lang } = useI18n();
   const fmt = new Intl.DateTimeFormat(lang, { year: "numeric", month: "long" });
-  const nav = "flex size-8 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100";
+  const nav = "calendar__nav";
   return (
-    <div className="mb-2 flex items-center gap-1">
+    <div className="calendar__header">
       <button type="button" className={nav} onClick={() => onMove(-12)} aria-label={t("ui.calendar.prevYear")}>
         <Chevron d="m11 17-5-5 5-5M18 17l-5-5 5-5" />
       </button>
       <button type="button" className={nav} onClick={() => onMove(-1)} aria-label={t("ui.calendar.prevMonth")}>
         <Chevron d="m15 18-6-6 6-6" />
       </button>
-      <div className="flex flex-1 justify-around text-sm font-semibold text-gray-900" aria-live="polite">
+      <div className="calendar__titles" aria-live="polite">
         {months.map((m, i) => (
-          <span key={m} className={cn(i > 0 && "hidden md:inline")}>
+          <span key={m} className={cn(i > 0 && "calendar__title--second")}>
             {fmt.format(parseDate(m))}
           </span>
         ))}
@@ -193,7 +192,7 @@ function useCalendarNav(anchor: DateString | null, min?: DateString, max?: DateS
 
 /** 오늘 날짜를 알기 전(서버 렌더링 중) 자리 표시 */
 function CalendarPlaceholder({ className }: { className?: string }) {
-  return <div className={cn("h-[19rem] w-[17.5rem]", className)} aria-hidden />;
+  return <div className={cn("calendar__placeholder", className)} aria-hidden />;
 }
 
 /** 단일 날짜 달력 */
@@ -217,7 +216,7 @@ export function Calendar({
   };
 
   return (
-    <div className={cn("inline-block", className)}>
+    <div className={cn("calendar", className)}>
       <MonthHeader months={[view]} onMove={(delta) => nav.setView(addMonths(view, delta))} />
       <MonthGrid
         month={view}
@@ -298,11 +297,11 @@ export function RangeCalendar({
   );
 
   return (
-    <div className={cn("inline-block", className)}>
+    <div className={cn("calendar", className)}>
       <MonthHeader months={[view, second]} onMove={(delta) => nav.setView(addMonths(view, delta))} />
-      <div className="flex gap-6">
+      <div className="calendar__months">
         {grid(view)}
-        <div className="hidden md:block">{grid(second)}</div>
+        <div className="calendar__second">{grid(second)}</div>
       </div>
     </div>
   );

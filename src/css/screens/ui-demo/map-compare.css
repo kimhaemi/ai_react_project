@@ -1,0 +1,18 @@
+/* 지도 비교 화면 — src/components/view/ui-demo/MapCompare.tsx */
+.map-compare__maps { display: grid; gap: 1rem; }
+@media (min-width: 1024px) {
+  .map-compare__maps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.map-compare__map { min-width: 0; }
+.map-compare__name { margin-bottom: 0.5rem; font-size: var(--text-sm); line-height: var(--text-sm-lh); font-weight: 600; }
+
+/* 설정 · 기능 차이 표 */
+.compare-table { width: 100%; table-layout: fixed; text-align: left; font-size: var(--text-sm); line-height: var(--text-sm-lh); }
+.compare-table th,
+.compare-table td { padding: 0.5rem 0.75rem 0.5rem 0; }
+.compare-table th { font-weight: 500; }
+.compare-table thead tr { border-bottom: 1px solid var(--gray-200); color: var(--gray-500); }
+.compare-table tbody tr { border-bottom: 1px solid var(--gray-100); vertical-align: top; }
+.compare-table tbody th { color: var(--gray-700); }
+.compare-table td { overflow-wrap: break-word; }
+.compare-table__label-col { width: 9rem; }

@@ -20,7 +20,7 @@ export default function DateRangeDemo() {
       description="시작일과 종료일을 고르는 기간 달력입니다. 첫 번째 클릭이 시작일, 두 번째 클릭이 종료일이며 거꾸로 고르면 자동으로 바꿉니다. PC 에서는 두 달을 함께 보여줍니다."
     >
       <DemoSection title="기간 달력 (화면에 바로 표시)" code={`<RangeCalendar value={range} onChange={setRange} />`}>
-        <div className="overflow-x-auto rounded-lg border border-gray-200 p-3">
+        <div className="demo-box demo-box--scroll">
           <RangeCalendar value={inline} onChange={setInline} />
         </div>
         <ValueView value={inline} />
@@ -33,7 +33,7 @@ export default function DateRangeDemo() {
 <DateRangePicker label="조회 기간" value={range} onChange={setRange} max={todayStr ?? undefined} clearable />
 <DateRangePicker label="숙박 기간" presets={false} min={todayStr ?? undefined} ... />`}
       >
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="demo-grid demo-grid--2">
           <DateRangePicker label="조회 기간" value={period} onChange={setPeriod} max={todayStr ?? undefined} clearable />
           <DateRangePicker
             label="숙박 기간"

@@ -1,0 +1,27 @@
+/* 트리 — src/components/ui/Tree.tsx */
+.tree { font-size: var(--text-sm); line-height: var(--text-sm-lh); }
+.tree__row { display: flex; align-items: center; gap: 0.25rem; border-radius: var(--radius-md); padding: 0.25rem 0.5rem 0.25rem 0; }
+.tree__row:hover { background: var(--gray-100); }
+.tree__row--selected,
+.tree__row--selected:hover { background: var(--blue-50); color: var(--blue-700); }
+.tree__row--disabled { opacity: 0.5; }
+.tree__toggle {
+  display: flex;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  color: var(--gray-500);
+}
+.tree__toggle:hover { background: var(--gray-200); }
+.tree__chevron { width: 1rem; height: 1rem; transition: transform var(--transition); }
+.tree__chevron--open { transform: rotate(90deg); }
+.tree__spacer { width: 1.5rem; height: 1.5rem; flex-shrink: 0; }
+.tree__check { margin-right: 0.25rem; }
+.tree__label { display: flex; min-width: 0; flex: 1; align-items: center; gap: 0.375rem; text-align: left; cursor: pointer; }
+.tree__label:disabled { cursor: not-allowed; }
+.tree__row--selected .tree__label { font-weight: 600; }
+.tree__icon { flex-shrink: 0; color: var(--gray-500); }
+.tree__text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -1,0 +1,15 @@
+/* TanStack Table 예시 화면 — src/components/view/ui-demo/TanStackTableDemo.tsx */
+.tst { height: 480px; overflow: auto; border: 1px solid var(--gray-200); border-radius: var(--radius-sm); font-size: var(--text-sm); line-height: var(--text-sm-lh); }
+.tst__table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.tst__head { position: sticky; top: 0; z-index: 10; background: var(--gray-50); }
+.tst__th { height: 2.25rem; cursor: pointer; user-select: none; border-bottom: 1px solid var(--gray-200); padding: 0 0.5rem; text-align: left; font-weight: 600; }
+.tst__row:hover { background: var(--gray-50); }
+.tst__row--selected,
+.tst__row--selected:hover { background: var(--blue-50); }
+.tst__td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-bottom: 1px solid var(--gray-100); padding: 0 0.5rem; }
+.tst__td--num { text-align: right; }
+
+/* 더블클릭 편집 */
+.tst__cell-text { display: block; cursor: text; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tst__editor { width: 100%; }
+.tst__editor--input { border: 1px solid var(--blue-400); border-radius: var(--radius-sm); padding: 0 0.25rem; }

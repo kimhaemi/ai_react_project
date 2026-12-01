@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import "@/css/screens/ui-demo/demo.css";
 
 export function DemoPage({
   title,
@@ -13,10 +14,10 @@ export function DemoPage({
   children: ReactNode;
 }) {
   return (
-    <main className={`mx-auto flex w-full flex-1 flex-col gap-6 px-4 py-8 ${wide ? "max-w-[1600px]" : "max-w-5xl"}`}>
+    <main className={wide ? "demo-page demo-page--wide" : "demo-page"}>
       <header>
-        <h1 className="text-2xl font-bold">{title}</h1>
-        <p className="mt-1 text-gray-600">{description}</p>
+        <h1 className="demo-page__title">{title}</h1>
+        <p className="demo-page__desc">{description}</p>
       </header>
       {children}
     </main>
@@ -25,14 +26,14 @@ export function DemoPage({
 
 export function DemoSection({ title, description, children, code }: { title: string; description?: string; children: ReactNode; code?: string }) {
   return (
-    <section className="overflow-hidden rounded-lg border border-gray-200 bg-white">
-      <div className="border-b border-gray-100 px-5 py-3">
-        <h2 className="font-semibold">{title}</h2>
-        {description && <p className="mt-0.5 text-sm text-gray-500">{description}</p>}
+    <section className="demo-section">
+      <div className="demo-section__head">
+        <h2 className="demo-section__title">{title}</h2>
+        {description && <p className="demo-section__desc">{description}</p>}
       </div>
-      <div className="p-5">{children}</div>
+      <div className="demo-section__body">{children}</div>
       {code && (
-        <pre className="overflow-x-auto border-t border-gray-100 bg-gray-50 px-5 py-3 text-xs leading-relaxed text-gray-700">
+        <pre className="demo-section__code">
           <code>{code.trim()}</code>
         </pre>
       )}
@@ -43,7 +44,7 @@ export function DemoSection({ title, description, children, code }: { title: str
 /** 현재 값 표시 */
 export function ValueView({ value }: { value: unknown }) {
   return (
-    <p className="mt-4 rounded bg-gray-50 px-3 py-2 font-mono text-xs text-gray-600">
+    <p className="demo-value">
       value: {JSON.stringify(value)}
     </p>
   );

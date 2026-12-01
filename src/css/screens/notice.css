@@ -1,0 +1,53 @@
+/* 공지사항 화면 — src/components/view/notice */
+.notice { display: flex; flex-direction: column; gap: 1rem; }
+.notice__title { margin-bottom: 1.5rem; }
+
+/* 건수 + 버튼 줄 */
+.notice__toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.notice__toolbar-right { margin-left: auto; display: flex; gap: 0.5rem; }
+.notice__count { font-size: var(--text-sm); line-height: var(--text-sm-lh); color: var(--gray-600); }
+.notice__count-hit { color: var(--blue-600); }
+
+.notice__error {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid var(--red-200);
+  border-radius: var(--radius-sm);
+  background: var(--red-50);
+  padding: 0.75rem 1rem;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-lh);
+  color: var(--red-700);
+}
+.notice__error-text { flex: 1; }
+.notice__help { font-size: var(--text-xs); line-height: var(--text-xs-lh); color: var(--gray-500); }
+.notice__grid-skeleton { height: 600px; }
+
+/* 등록 / 수정 팝업 */
+.notice-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 0.4);
+  padding: 1rem;
+}
+.notice-modal__form {
+  display: flex;
+  width: 100%;
+  max-width: 42rem;
+  flex-direction: column;
+  gap: 1rem;
+  border-radius: var(--radius-lg);
+  background: #fff;
+  padding: 1.5rem;
+  color: var(--gray-900);
+  box-shadow: var(--shadow-xl);
+}
+.notice-modal__title { font-size: var(--text-lg); line-height: var(--text-lg-lh); font-weight: 600; }
+.notice-modal__textarea { height: auto; padding-block: 0.5rem; font-weight: 400; resize: vertical; }
+.notice-modal__error { font-size: var(--text-sm); line-height: var(--text-sm-lh); color: var(--red-600); }
+.notice-modal__buttons { display: flex; justify-content: flex-end; gap: 0.5rem; }

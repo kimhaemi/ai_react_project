@@ -74,14 +74,14 @@ export function RowCountPicker({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="mb-3 flex flex-wrap items-center gap-2">
+    <div className="demo-toolbar">
       {options.map((n) => (
         <Button key={n} size="sm" variant={n === count ? "primary" : "secondary"} onClick={() => onChange(n)}>
           {n.toLocaleString()}행
         </Button>
       ))}
-      <span className="text-sm text-gray-600">{renderMs != null && `렌더 ${renderMs.toFixed(0)}ms`}</span>
-      {children && <div className="ml-auto flex flex-wrap gap-2">{children}</div>}
+      <span className="demo-text">{renderMs != null && `렌더 ${renderMs.toFixed(0)}ms`}</span>
+      {children && <div className="demo-toolbar__right demo-row">{children}</div>}
     </div>
   );
 }

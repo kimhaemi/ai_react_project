@@ -88,7 +88,7 @@ export function Tree({
   };
 
   return (
-    <ul role="tree" className={cn("text-sm", className)}>
+    <ul role="tree" className={cn("tree", className)}>
       {nodes.map((n) => (
         <TreeItem
           key={n.id}
@@ -139,9 +139,9 @@ function TreeItem(props: ItemProps) {
     <li role="treeitem" aria-expanded={hasChildren ? isOpen : undefined} aria-selected={selected} aria-disabled={disabled || undefined}>
       <div
         className={cn(
-          "group flex items-center gap-1 rounded-md py-1 pr-2",
-          selected ? "bg-blue-50 text-blue-700" : "hover:bg-gray-100",
-          disabled && "opacity-50",
+          "tree__row",
+          selected && "tree__row--selected",
+          disabled && "tree__row--disabled",
         )}
         style={{ paddingLeft: depth * 20 + 4 }}
       >
@@ -150,14 +150,14 @@ function TreeItem(props: ItemProps) {
             type="button"
             onClick={() => toggleExpand(node.id)}
             aria-label={isOpen ? t("ui.tree.collapse") : t("ui.tree.expand")}
-            className="flex size-6 shrink-0 items-center justify-center rounded text-gray-500 hover:bg-gray-200"
+            className="tree__toggle"
           >
-            <svg viewBox="0 0 24 24" className={cn("size-4 transition-transform", isOpen && "rotate-90")} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <svg viewBox="0 0 24 24" className={cn("tree__chevron", isOpen && "tree__chevron--open")} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="m9 6 6 6-6 6" />
             </svg>
           </button>
         ) : (
-          <span className="size-6 shrink-0" />
+          <span className="tree__spacer" />
         )}
 
         {checkable && (
@@ -167,7 +167,7 @@ function TreeItem(props: ItemProps) {
             indeterminate={checkedCount > 0 && !allChecked}
             disabled={disabled || leaves.length === 0}
             onChange={(e) => toggleCheck(node.id, e.target.checked)}
-            className="mr-1"
+            className="tree__check"
           />
         )}
 
@@ -176,10 +176,10 @@ function TreeItem(props: ItemProps) {
           disabled={disabled}
           onClick={() => (onSelect ? onSelect(node) : hasChildren && toggleExpand(node.id))}
           onDoubleClick={() => hasChildren && onSelect && toggleExpand(node.id)}
-          className={cn("flex min-w-0 flex-1 items-center gap-1.5 text-left", disabled ? "cursor-not-allowed" : "cursor-pointer", selected && "font-semibold")}
+          className={"tree__label"}
         >
-          {node.icon && <span className="shrink-0 text-gray-500">{node.icon}</span>}
-          <span className="truncate">{node.label}</span>
+          {node.icon && <span className="tree__icon">{node.icon}</span>}
+          <span className="tree__text">{node.label}</span>
         </button>
       </div>
 

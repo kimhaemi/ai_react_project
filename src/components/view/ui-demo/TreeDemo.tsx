@@ -44,8 +44,8 @@ export default function TreeDemo() {
         description="행을 클릭하면 선택됩니다. 화살표로 펼치고 접습니다."
         code={`<Tree nodes={nodes} selectedId={selected} onSelect={(n) => setSelected(n.id)} defaultExpandedIds={["hq"]} />`}
       >
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="rounded-md border border-gray-200 p-2">
+        <div className="demo-grid demo-grid--loose demo-grid--2">
+          <div className="demo-box demo-box--sm">
             <Tree nodes={ORG} selectedId={selected} onSelect={(n) => setSelected(n.id)} defaultExpandedIds={["hq", "dev"]} />
           </div>
           <ValueView value={{ selectedId: selected }} />
@@ -59,14 +59,14 @@ export default function TreeDemo() {
       expandedIds={expanded} onExpandedChange={setExpanded} />
 <Button onClick={() => setExpanded(getBranchIds(nodes))}>모두 펼치기</Button>`}
       >
-        <div className="mb-3 flex flex-wrap gap-2">
+        <div className="demo-toolbar demo-toolbar--top">
           <Button size="sm" variant="secondary" onClick={() => setExpanded(getBranchIds(ORG))}>모두 펼치기</Button>
           <Button size="sm" variant="secondary" onClick={() => setExpanded([])}>모두 접기</Button>
           <Button size="sm" variant="secondary" onClick={() => setChecked(getLeafIds(ORG).filter((id) => id !== "qa"))}>모두 선택</Button>
           <Button size="sm" variant="secondary" onClick={() => setChecked([])}>선택 해제</Button>
         </div>
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="rounded-md border border-gray-200 p-2">
+        <div className="demo-grid demo-grid--loose demo-grid--2">
+          <div className="demo-box demo-box--sm">
             <Tree nodes={ORG} checkable checkedIds={checked} onCheckedChange={setChecked} expandedIds={expanded} onExpandedChange={setExpanded} />
           </div>
           <ValueView value={{ checkedIds: checked }} />

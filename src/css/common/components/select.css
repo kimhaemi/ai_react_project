@@ -1,0 +1,53 @@
+/* 드롭다운 셀렉트 — src/components/ui/Select.tsx */
+.select__menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  margin-top: 0.25rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  background: #fff;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-lh);
+  box-shadow: var(--shadow-lg);
+}
+
+.select__search { border-bottom: 1px solid var(--gray-100); padding: 0.5rem; }
+.select__search-icon {
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  left: 0.625rem;
+  width: 1rem;
+  height: 1rem;
+  transform: translateY(-50%);
+  color: var(--gray-400);
+}
+.select__search-input {
+  height: 2rem;
+  width: 100%;
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius-md);
+  padding: 0 0.5rem 0 2rem;
+  font-size: var(--text-sm);
+  outline: none;
+}
+.select__search-input:focus { border-color: var(--blue-500); box-shadow: 0 0 0 2px var(--blue-100); }
+
+.select__list { max-height: 15rem; overflow: auto; padding: 0.25rem 0; }
+.select__empty { padding: 0.5rem 0.75rem; color: var(--gray-400); }
+
+.select__option { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; cursor: pointer; color: var(--gray-700); }
+.select__option--disabled { cursor: not-allowed; color: var(--gray-300); }
+.select__option--active { background: var(--blue-50); }
+.select__option--selected { font-weight: 600; color: var(--blue-700); }
+.select__option-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.select__option-desc { flex-shrink: 0; font-size: var(--text-xs); line-height: var(--text-xs-lh); font-weight: 400; color: var(--gray-400); }
+.select__check { width: 1rem; height: 1rem; flex-shrink: 0; color: var(--blue-600); }
+
+.select__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; border-top: 1px solid var(--gray-100); padding: 0.5rem; }

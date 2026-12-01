@@ -123,9 +123,9 @@ export default function GridDemo() {
   onRowOrderChange={(rows) => setTasks(rows)}                               // 바뀐 순서 전체
 />`}
       >
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          <span className="text-sm text-gray-600">{changed ? "순서가 바뀌었습니다." : "저장된 순서입니다."}</span>
-          <div className="ml-auto flex gap-2">
+        <div className="demo-toolbar">
+          <span className="demo-text">{changed ? "순서가 바뀌었습니다." : "저장된 순서입니다."}</span>
+          <div className="demo-toolbar__right">
             <Button size="sm" variant="secondary" onClick={() => (setTasks(INITIAL), setOrder(INITIAL.map((t) => t.id)))}>
               처음으로
             </Button>

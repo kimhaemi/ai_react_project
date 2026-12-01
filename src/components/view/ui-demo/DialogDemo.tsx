@@ -24,7 +24,7 @@ export default function DialogDemo() {
 await dialog.alert("저장되었습니다.");
 await dialog.alert("필수 항목을 입력해 주세요.", { title: "입력 확인", tone: "warning" });`}
       >
-        <div className="flex flex-wrap gap-2">
+        <div className="demo-row">
           <Button
             variant="secondary"
             onClick={async () => {
@@ -65,7 +65,7 @@ const ok = await dialog.confirm("삭제한 글은 되돌릴 수 없습니다.", 
   title: "게시글 삭제", okText: "삭제", danger: true,
 });`}
       >
-        <div className="flex flex-wrap gap-2">
+        <div className="demo-row">
           <Button
             onClick={async () => {
               const ok = await dialog.confirm("변경 내용을 저장할까요?");

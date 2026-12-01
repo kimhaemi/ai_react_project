@@ -1,0 +1,52 @@
+/* 체크박스 / 라디오 — src/components/ui/Checkbox.tsx, Radio.tsx */
+.choice {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-lh);
+  cursor: pointer;
+}
+.choice--disabled { cursor: not-allowed; opacity: 0.5; }
+.choice__input {
+  margin-top: 0.125rem;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  cursor: inherit;
+  accent-color: var(--blue-600);
+}
+.choice__text { display: flex; flex-direction: column; }
+.choice__label { color: var(--gray-800); }
+.choice__desc { font-size: var(--text-xs); line-height: var(--text-xs-lh); color: var(--gray-500); }
+
+/* 여러 개 묶음 (가로 기본 / 세로) */
+.choice-group { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; }
+.choice-group--column { flex-direction: column; flex-wrap: nowrap; }
+
+/* 버튼 모양 라디오 (세그먼트) */
+.segment {
+  display: inline-flex;
+  width: fit-content;
+  overflow: hidden;
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius-md);
+}
+.segment__item {
+  position: relative;
+  display: flex;
+  height: 2.25rem;
+  align-items: center;
+  padding: 0 1rem;
+  font-size: var(--text-sm);
+  background: #fff;
+  color: var(--gray-700);
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition);
+}
+.segment__item + .segment__item { border-left: 1px solid var(--gray-300); }
+.segment__item:hover { background: var(--gray-50); }
+.segment__item:has(:focus-visible) { box-shadow: inset var(--focus-ring); }
+.segment__item--checked,
+.segment__item--checked:hover { background: var(--blue-600); color: #fff; }
+.segment__item--disabled { cursor: not-allowed; opacity: 0.5; }

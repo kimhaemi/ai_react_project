@@ -8,8 +8,7 @@ import { cn } from "@/lib/cn";
 import { ChevronIcon, MenuItemIcon } from "./icons";
 import { useI18n } from "@/hooks";
 
-// depth 별 들여쓰기/글자 스타일
-const depthStyle = ["pl-3 font-medium text-gray-800", "pl-9 text-gray-700", "pl-14 text-sm text-gray-600"];
+// 스타일: src/css/common/layout.css (depth 별 들여쓰기/글자는 .side-menu__row--depth-N)
 
 /**
  * 왼쪽 메뉴 (3depth)
@@ -27,7 +26,7 @@ export default function Sidebar({ onNavigate, compact = false }: { onNavigate?: 
 
   return (
     // 폭을 고정해 두고 바깥(aside)이 잘라서 보여줌 → 접힐 때 글자가 줄바꿈되며 흔들리지 않음
-    <nav className="w-64 flex-1 overflow-x-hidden overflow-y-auto p-2" aria-label="Main">
+    <nav className={cn("side-menu", compact && "side-menu--compact")} aria-label="Main">
       <MenuList
         items={MENU}
         depth={0}
@@ -57,7 +56,7 @@ function MenuList({ items, depth, activeId, activeTrail, isOpen, toggle, onNavig
   const { t } = useI18n();
 
   return (
-    <ul className="flex flex-col gap-0.5">
+    <ul className="side-menu__list">
       {items.map((item) => {
         const hasChildren = !!item.children?.length;
         const open = hasChildren && isOpen(item.id);
@@ -67,27 +66,17 @@ function MenuList({ items, depth, activeId, activeTrail, isOpen, toggle, onNavig
         const label = t(item.labelKey);
 
         const row = cn(
-          "group relative flex w-full items-center gap-2 rounded-md py-2 pr-2 text-left outline-none",
-          "transition-colors duration-150 hover:bg-gray-100 hover:text-gray-900",
-          "focus-visible:ring-2 focus-visible:ring-blue-300",
-          depthStyle[depth] ?? depthStyle.at(-1),
-          active && "bg-blue-50 font-semibold !text-blue-700 hover:bg-blue-100",
-          inTrail && "!text-blue-700",
-          // 현재 페이지 왼쪽 표시줄
-          active && "before:absolute before:top-1/2 before:left-0 before:h-5 before:w-1 before:-translate-y-1/2 before:rounded-full before:bg-blue-600",
+          "side-menu__row",
+          `side-menu__row--depth-${Math.min(depth, 2)}`,
+          active && "side-menu__row--active",
+          inTrail && "side-menu__row--trail",
         );
         const content = (
           <>
             {item.icon && (
-              <MenuItemIcon
-                name={item.icon}
-                className={cn(
-                  "size-4 shrink-0 transition-colors duration-150",
-                  active || inTrail ? "text-blue-600" : "text-gray-500 group-hover:text-gray-800",
-                )}
-              />
+              <MenuItemIcon name={item.icon} className="side-menu__icon" />
             )}
-            <span className={cn("flex-1 truncate transition-opacity duration-200", compact ? "opacity-0" : "opacity-100")}>{label}</span>
+            <span className="side-menu__label">{label}</span>
           </>
         );
 
@@ -102,13 +91,7 @@ function MenuList({ items, depth, activeId, activeTrail, isOpen, toggle, onNavig
                 onClick={() => toggle(item.id)}
               >
                 {content}
-                <ChevronIcon
-                  className={cn(
-                    "size-4 shrink-0 text-gray-400 transition-transform duration-200 group-hover:text-gray-600",
-                    open && "rotate-90",
-                    compact && "opacity-0",
-                  )}
-                />
+                <ChevronIcon className={cn("side-menu__chevron", open && "side-menu__chevron--open")} />
               </button>
             ) : (
               <Link
@@ -124,14 +107,11 @@ function MenuList({ items, depth, activeId, activeTrail, isOpen, toggle, onNavig
             {hasChildren && (
               // 하위 메뉴 높이 애니메이션 (grid-rows 0fr ↔ 1fr). 닫혀 있으면 inert 로 Tab 이동에서 제외
               <div
-                className={cn(
-                  "grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none",
-                  open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
-                )}
+                className={cn("side-menu__sub", open && "side-menu__sub--open")}
                 inert={!open}
               >
-                <div className="overflow-hidden">
-                  <div className="pt-0.5">
+                <div className="side-menu__sub-clip">
+                  <div className="side-menu__sub-inner">
                     <MenuList
                       items={item.children!}
                       depth={depth + 1}

@@ -1,0 +1,3 @@
+/* Select 예시 화면 — src/components/view/ui-demo/SelectDemo.tsx */
+/* 목록 아래 "+ 새 항목 추가" 버튼 */
+.btn.select-demo__add { flex: 1; justify-content: flex-start; color: var(--blue-600); }

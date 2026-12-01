@@ -30,9 +30,9 @@ export function Input({
 
   return (
     <Field id={inputId} label={label} hint={hint} error={error} required={required} className={containerClassName}>
-      <div className="relative">
+      <div className="input-wrap">
         {icon && (
-          <span className="pointer-events-none absolute top-1/2 left-3 flex -translate-y-1/2 text-gray-400">{icon}</span>
+          <span className="input-wrap__icon">{icon}</span>
         )}
         <input
           ref={ref}
@@ -40,7 +40,7 @@ export function Input({
           required={required}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(inputId, { hint, error })}
-          className={cn(controlClass(!!error), controlSize[size], !!icon && "pl-9", className)}
+          className={cn(controlClass(!!error), controlSize[size], !!icon && "control--with-icon", className)}
           {...props}
         />
       </div>

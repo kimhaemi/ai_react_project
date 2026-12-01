@@ -29,7 +29,7 @@ interface PickerBase extends FieldBaseProps {
 }
 
 const CalendarIcon = () => (
-  <svg viewBox="0 0 24 24" className="size-4 shrink-0 text-gray-400" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+  <svg viewBox="0 0 24 24" className="control__icon" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
     <rect x="3" y="5" width="18" height="16" rx="2" />
     <path d="M16 3v4M8 3v4M3 10h18" />
   </svg>
@@ -45,9 +45,9 @@ function ClearButton({ onClear, label }: { onClear: () => void; label: string })
         e.stopPropagation();
         onClear();
       }}
-      className="rounded p-0.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+      className="control__clear"
     >
-      <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden>
+      <svg viewBox="0 0 24 24" className="icon-xs" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden>
         <path d="M6 6l12 12M18 6 6 18" />
       </svg>
     </span>
@@ -95,7 +95,7 @@ function PickerShell({
 
   return (
     <Field id={triggerId} label={label} hint={hint} error={error} required={required} className={containerClassName}>
-      <div ref={rootRef} className="relative">
+      <div ref={rootRef} className="popover-anchor">
         {hidden}
         <button
           ref={triggerRef}
@@ -120,13 +120,13 @@ function PickerShell({
           className={cn(
             controlClass(!!error),
             controlSize[size],
-            "flex items-center gap-2 text-left",
-            open && !error && "border-blue-500 ring-2 ring-blue-100",
+            "control--trigger",
+            open && "control--open",
             className,
           )}
         >
           <CalendarIcon />
-          <span className={cn("flex-1 truncate", !hasValue && "text-gray-400")}>
+          <span className={cn("control__value", !hasValue && "control__value--placeholder")}>
             {hasValue ? display : (placeholder ?? t("ui.calendar.placeholder"))}
           </span>
           {clearable && hasValue && !disabled && <ClearButton onClear={onClear} label={t("ui.calendar.clear")} />}
@@ -137,10 +137,7 @@ function PickerShell({
             role="dialog"
             aria-modal="false"
             aria-label={typeof label === "string" ? label : t("ui.calendar.placeholder")}
-            className={cn(
-              "absolute top-full left-0 z-50 mt-1 rounded-lg border border-gray-200 bg-white p-3 shadow-xl",
-              wide && "md:w-max",
-            )}
+            className={cn("date-picker__popup", wide && "date-picker__popup--wide")}
           >
             {children(close)}
           </div>
@@ -183,7 +180,7 @@ export function DatePicker(props: DatePickerProps) {
               close();
             }}
           />
-          <div className="mt-2 flex justify-between border-t border-gray-100 pt-2">
+          <div className="date-picker__footer">
             <Button size="sm" variant="ghost" onClick={() => (onChange(null), close())}>
               {t("ui.calendar.clear")}
             </Button>
@@ -247,7 +244,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
       {(close) => (
         <>
           {list.length > 0 && (
-            <div className="mb-3 flex flex-wrap gap-1.5 border-b border-gray-100 pb-3">
+            <div className="date-picker__presets">
               {list.map((p, i) => (
                 <Button
                   key={i}
@@ -276,8 +273,8 @@ export function DateRangePicker(props: DateRangePickerProps) {
               }
             }}
           />
-          <div className="mt-2 flex items-center justify-between gap-2 border-t border-gray-100 pt-2">
-            <span className="text-xs text-gray-500">
+          <div className="date-picker__footer">
+            <span className="date-picker__guide">
               {draft.from && !draft.to ? t("ui.calendar.pickEnd") : t("ui.calendar.pickStart")}
             </span>
             <Button

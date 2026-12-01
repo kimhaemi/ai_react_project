@@ -1,7 +1,7 @@
 // 각 사 브랜드 가이드의 공식 색상을 사용한 소셜 로그인 아이콘
 type P = { className?: string };
 
-export const GoogleIcon = ({ className = "size-6" }: P) => (
+export const GoogleIcon = ({ className = "icon-lg" }: P) => (
   <svg viewBox="0 0 48 48" className={className} aria-hidden>
     <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
     <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
@@ -10,7 +10,7 @@ export const GoogleIcon = ({ className = "size-6" }: P) => (
   </svg>
 );
 
-export const KakaoIcon = ({ className = "size-6" }: P) => (
+export const KakaoIcon = ({ className = "icon-lg" }: P) => (
   <svg viewBox="0 0 24 24" className={className} aria-hidden>
     <path
       fill="#000000"
@@ -19,7 +19,7 @@ export const KakaoIcon = ({ className = "size-6" }: P) => (
   </svg>
 );
 
-export const NaverIcon = ({ className = "size-6" }: P) => (
+export const NaverIcon = ({ className = "icon-lg" }: P) => (
   <svg viewBox="0 0 24 24" className={className} aria-hidden>
     <path fill="#FFFFFF" d="M15.56 12.84 8.2 2.25H2.25v19.5h6.19V11.16l7.36 10.59h5.95V2.25h-6.19z" transform="scale(.75) translate(4 4)" />
   </svg>

@@ -1,0 +1,24 @@
+/* 404 화면 — src/components/view/error/NotFoundScreen.tsx */
+.not-found {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 5rem 1rem;
+  text-align: center;
+}
+.not-found__code { font-size: 3rem; line-height: 1; font-weight: 700; color: var(--gray-300); }
+.not-found__title { font-size: var(--text-xl); line-height: var(--text-xl-lh); font-weight: 600; }
+.not-found__desc { color: var(--gray-600); }
+.not-found__home {
+  margin-top: 0.5rem;
+  border-radius: var(--radius-md);
+  background: var(--blue-600);
+  padding: 0.5rem 1rem;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-lh);
+  color: #fff;
+}
+.not-found__home:hover { background: var(--blue-700); }

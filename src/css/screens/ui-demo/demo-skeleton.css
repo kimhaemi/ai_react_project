@@ -1,0 +1,44 @@
+/* UI 예시 화면 로딩 스켈레톤 — src/components/view/ui-demo/DemoSkeleton.tsx */
+.demo-sk__page-desc { margin-top: 0.5rem; max-width: 32rem; }
+.demo-sk__section-desc { margin-top: 0.375rem; max-width: 100%; }
+.demo-sk__shrink { max-width: 100%; }
+.demo-sk__line { display: flex; align-items: center; gap: 0.5rem; }
+
+/* 달력 */
+.demo-sk__calendar { width: 18rem; max-width: 100%; }
+.demo-sk__calendar-head { margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: space-between; }
+.demo-sk__calendar-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.375rem; }
+.demo-sk__day { aspect-ratio: 1 / 1; }
+.demo-sk__range { display: flex; flex-wrap: wrap; gap: 1rem; }
+.demo-sk__second { display: none; }
+@media (min-width: 640px) {
+  .demo-sk__second { display: block; }
+}
+
+/* 트리 */
+.demo-sk__tree { display: flex; flex-direction: column; gap: 0.625rem; border-radius: var(--radius-md); }
+
+/* 차트 */
+.demo-sk__chart-title { margin-bottom: 1rem; }
+.demo-sk__chart {
+  display: flex;
+  height: 14rem;
+  align-items: flex-end;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--gray-200);
+  border-left: 1px solid var(--gray-200);
+  padding: 0 0.75rem 1px;
+}
+.demo-sk__bar { flex: 1; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.demo-sk__legend { margin-top: 0.75rem; display: flex; justify-content: center; gap: 1rem; }
+
+/* 파일 끌어다 놓기 영역 */
+.demo-sk__upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  border: 2px dashed var(--gray-200);
+  border-radius: var(--radius-lg);
+  padding: 2rem 1rem;
+}

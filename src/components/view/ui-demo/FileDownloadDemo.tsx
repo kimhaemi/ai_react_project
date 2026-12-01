@@ -42,22 +42,22 @@ export default function FileDownloadDemo() {
         {files === null ? (
           <SkeletonList rows={3} actions={2} />
         ) : files.length === 0 ? (
-          <p className="text-sm text-gray-500">
+          <p className="demo-muted">
             받을 파일이 없습니다.{" "}
-            <Link href="/components/file-upload" className="text-blue-600 hover:underline">
+            <Link href="/components/file-upload" className="demo-link">
               파일 업로드
             </Link>
             에서 먼저 올려 주세요.
           </p>
         ) : (
-          <ul className="divide-y divide-gray-100 rounded-md border border-gray-200">
+          <ul className="demo-file-list">
             {files.slice(0, 5).map((f) => (
-              <li key={f.id} className="flex flex-wrap items-center gap-3 px-3 py-2 text-sm">
-                <span className="min-w-0 flex-1 truncate" title={f.name}>
-                  {f.name} <span className="text-xs text-gray-500">({formatBytes(f.size)})</span>
+              <li key={f.id} className="demo-file-list__item">
+                <span className="demo-file-list__name" title={f.name}>
+                  {f.name} <span className="demo-note">({formatBytes(f.size)})</span>
                 </span>
                 <DownloadButton size="sm" download={(onProgress) => fileApi.download(f.id, f.name, onProgress)} />
-                <a href={fileApi.downloadUrl(f.id)} download className="text-xs text-blue-600 hover:underline">
+                <a href={fileApi.downloadUrl(f.id)} download className="demo-file-list__link">
                   링크로 받기
                 </a>
               </li>
@@ -72,7 +72,7 @@ export default function FileDownloadDemo() {
         code={`downloadCsv("공지사항", rows);                       // 2차원 배열 → CSV
 saveBlob(new Blob([text], { type: "text/plain" }), "memo.txt");  // 아무 Blob 이나 저장`}
       >
-        <div className="flex flex-wrap gap-2">
+        <div className="demo-row">
           <DownloadButton download={() => downloadCsv("공지사항-목록", SAMPLE)}>CSV 저장</DownloadButton>
           <DownloadButton
             download={() =>

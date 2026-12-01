@@ -58,7 +58,7 @@ class GridErrorBoundary extends Component<{ children: ReactNode }, { error: Erro
   render() {
     if (!this.state.error) return this.props.children;
     return (
-      <p className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
+      <p className="demo-alert demo-alert--error">
         RealGrid 를 만들지 못했습니다: {this.state.error.message}
         <br />
         NEXT_PUBLIC_REALGRID_LICENSE 값과 키를 발급받은 도메인을 확인하세요.
@@ -68,7 +68,7 @@ class GridErrorBoundary extends Component<{ children: ReactNode }, { error: Erro
 }
 
 const LicenseNotice = () => (
-  <p className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+  <p className="demo-alert demo-alert--warn">
     RealGrid2 라이선스 키가 없어 그리드를 표시하지 않습니다. https://service.realgrid.com/start 에서 개발용 키를 받아
     .env.local 의 NEXT_PUBLIC_REALGRID_LICENSE 에 넣고 서버를 다시 실행하세요.
   </p>
@@ -140,7 +140,7 @@ function RealGridDemoBody() {
 </RealGridReact>
 // 엑셀: grid.exportGrid({ type: "excel", target: "local", zip: JSZip })`}
       >
-        <div className="mb-3 flex flex-wrap items-center gap-2">
+        <div className="demo-toolbar">
           {[1000, 10000, 100000].map((n) => (
             <Button
               key={n}
@@ -155,8 +155,8 @@ function RealGridDemoBody() {
               {n.toLocaleString()}행
             </Button>
           ))}
-          <span className="text-sm text-gray-600">{renderMs != null && `렌더 ${renderMs.toFixed(0)}ms`}</span>
-          <div className="ml-auto flex gap-2">
+          <span className="demo-text">{renderMs != null && `렌더 ${renderMs.toFixed(0)}ms`}</span>
+          <div className="demo-toolbar__right">
             <Button size="sm" variant="secondary" onClick={toggleGroup}>
               {grouped ? "그룹 해제" : "부서별 그룹"}
             </Button>

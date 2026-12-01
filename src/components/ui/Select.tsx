@@ -239,7 +239,7 @@ export function Select<V extends string = string>({
     <Field id={triggerId} label={label} hint={hint} error={error} required={required} className={containerClassName}>
       <div
         ref={rootRef}
-        className="relative"
+        className="popover-anchor"
         // 포커스가 셀렉트 밖으로 나가면(Tab 등) 닫기
         onBlur={(e) => {
           if (open && !rootRef.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
@@ -265,12 +265,12 @@ export function Select<V extends string = string>({
           className={cn(
             controlClass(!!error),
             controlSize[size],
-            "flex items-center gap-2 text-left",
-            open && !error && "border-blue-500 ring-2 ring-blue-100",
+            "control--trigger",
+            open && "control--open",
             className,
           )}
         >
-          <span className={cn("flex-1 truncate", !selectedOption && "text-gray-400")}>
+          <span className={cn("control__value", !selectedOption && "control__value--placeholder")}>
             {selectedOption ? selectedOption.label : (placeholder ?? t("ui.select.placeholder"))}
           </span>
           {clearable && selectedOption && !disabled && (
@@ -282,16 +282,16 @@ export function Select<V extends string = string>({
                 e.stopPropagation();
                 commit(null);
               }}
-              className="rounded p-0.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+              className="control__clear"
             >
-              <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden>
+              <svg viewBox="0 0 24 24" className="icon-xs" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden>
                 <path d="M6 6l12 12M18 6 6 18" />
               </svg>
             </span>
           )}
           <svg
             viewBox="0 0 24 24"
-            className={cn("size-4 shrink-0 text-gray-400 transition-transform", open && "rotate-180")}
+            className={cn("control__icon", open && "control__icon--flip")}
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
@@ -305,16 +305,16 @@ export function Select<V extends string = string>({
 
         {open && (
           <div
-            className="absolute top-full right-0 left-0 z-50 mt-1 flex flex-col overflow-hidden rounded-md border border-gray-200 bg-white text-sm shadow-lg"
+            className="select__menu"
             // 빈 곳을 눌러도 포커스가 빠져 목록이 닫히지 않도록 (입력창/버튼은 정상 동작)
             onMouseDown={(e) => {
               if (!(e.target as HTMLElement).closest("input, button, a, textarea, select, [tabindex]")) e.preventDefault();
             }}
           >
             {searchable && (
-              <div className="border-b border-gray-100 p-2">
-                <div className="relative">
-                  <svg viewBox="0 0 24 24" className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+              <div className="select__search">
+                <div className="input-wrap">
+                  <svg viewBox="0 0 24 24" className="select__search-icon" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
                     <circle cx="11" cy="11" r="7" />
                     <path d="m20 20-3.5-3.5" />
                   </svg>
@@ -336,15 +336,15 @@ export function Select<V extends string = string>({
                       setActive(next.findIndex((o) => !o.disabled));
                     }}
                     onKeyDown={(e) => navKeys(e, true)}
-                    className="h-8 w-full rounded-md border border-gray-300 pr-2 pl-8 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="select__search-input"
                   />
                 </div>
               </div>
             )}
 
-            <ul ref={listRef} id={listId} role="listbox" aria-labelledby={triggerId} className="max-h-60 overflow-auto py-1">
+            <ul ref={listRef} id={listId} role="listbox" aria-labelledby={triggerId} className="select__list">
               {visible.length === 0 && (
-                <li className="px-3 py-2 text-gray-400">{query ? t("ui.select.noResults") : t("ui.select.empty")}</li>
+                <li className="select__empty">{query ? t("ui.select.noResults") : t("ui.select.empty")}</li>
               )}
               {visible.map((o, i) => {
                 const isSelected = o.value === selected;
@@ -359,16 +359,16 @@ export function Select<V extends string = string>({
                     onClick={() => choose(i)}
                     onMouseEnter={() => !o.disabled && setActive(i)}
                     className={cn(
-                      "flex items-center gap-2 px-3 py-2",
-                      o.disabled ? "cursor-not-allowed text-gray-300" : "cursor-pointer text-gray-700",
-                      i === active && !o.disabled && "bg-blue-50",
-                      isSelected && "font-semibold text-blue-700",
+                      "select__option",
+                      o.disabled && "select__option--disabled",
+                      i === active && !o.disabled && "select__option--active",
+                      isSelected && "select__option--selected",
                     )}
                   >
-                    <span className="flex-1 truncate">{o.label}</span>
-                    {o.description && <span className="shrink-0 text-xs font-normal text-gray-400">{o.description}</span>}
+                    <span className="select__option-label">{o.label}</span>
+                    {o.description && <span className="select__option-desc">{o.description}</span>}
                     {isSelected && (
-                      <svg viewBox="0 0 24 24" className="size-4 shrink-0 text-blue-600" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      <svg viewBox="0 0 24 24" className="select__check" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                         <path d="m5 12 5 5 9-10" />
                       </svg>
                     )}
@@ -377,7 +377,7 @@ export function Select<V extends string = string>({
               })}
             </ul>
 
-            {actionContent && <div className="flex flex-wrap gap-2 border-t border-gray-100 p-2">{actionContent}</div>}
+            {actionContent && <div className="select__actions">{actionContent}</div>}
           </div>
         )}
       </div>

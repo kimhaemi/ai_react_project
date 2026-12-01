@@ -19,7 +19,7 @@ Next.js(App Router) + React + TypeScript 로 만든 관리 화면입니다. 화�
 | 구분 | 사용 |
 |---|---|
 | 프레임워크 | Next.js 16 (App Router, Turbopack), React 19, TypeScript |
-| 스타일 | Tailwind CSS 4 |
+| 스타일 | 일반 CSS (`src/css/` — 공통 / 화면별 분리, Tailwind 미사용) |
 | API 서버 | Express 5 (`server/`, tsx 로 실행), multer (파일 업로드) |
 | 데이터 요청 | axios |
 | 공통 그리드 / 차트 | AG Grid Community, recharts |
@@ -177,6 +177,7 @@ src/
 │   ├── layout/         헤더, 왼쪽 메뉴 (앱 틀)
 │   ├── auth/           로그인 상태
 │   └── Providers.tsx   언어·로그인·토스트·팝업·로딩 Provider
+├── css/                CSS — common/(공통) · screens/(화면별) → 아래 "스타일 (CSS)" 참고
 ├── hooks/              공통 훅 — 화면에서는 import { ... } from "@/hooks"
 │   ├── useUI.ts        토스트·팝업·로딩을 한 번에 쓰는 훅
 │   ├── useToday.ts     오늘 날짜 (서버 렌더링 중에는 null)
@@ -244,7 +245,32 @@ export default function OrderScreen() {
 - 부품: `Skeleton`(블록), `SkeletonText`(여러 줄), `SkeletonCard`, `SkeletonGrid`(표), `SkeletonList`(목록), `SkeletonScreen`(화면 전체 틀, 화면 읽기 프로그램용 "불러오는 중" 안내 포함) — `@/components/ui`
 - UI 예시 화면은 `DemoSkeleton` 에 `page` 를 넘기면 그 화면 구성대로 그려집니다. 새 예시 화면은 `DEMO_LAYOUTS` 에 섹션 모양을 추가하세요.
 - 화면 안에서 데이터를 처음 불러올 때(공지사항 목록, 파일 목록)도 같은 부품으로 자리를 표시합니다.
-- 쉬머 효과는 `globals.css` 의 `.skeleton` 클래스. 움직임 줄이기 설정이면 은은한 깜빡임으로 바뀝니다.
+- 크기는 속성으로 줍니다: `<Skeleton w={120} h={16} />`, `<Skeleton size={40} round />` (숫자 = px, 문자열 = CSS 값). 여백 등은 화면 CSS 의 클래스를 `className` 으로.
+- 쉬머 효과는 `src/css/common/components/skeleton.css` 의 `.skeleton` 클래스. 움직임 줄이기 설정이면 은은한 깜빡임으로 바뀝니다.
+
+### 스타일 (CSS)
+
+Tailwind 를 쓰지 않고, 태그에는 의미 있는 클래스 이름만 붙입니다. CSS 는 `src/css/` 에 공통과 화면별로 나눠 둡니다.
+
+```
+src/css/
+├── common/                 공통 — src/app/layout.tsx 에서 index.css 한 번만 불러옴
+│   ├── index.css           아래 파일을 모두 @import
+│   ├── variables.css       색·글자 크기·모서리·그림자 변수 (색은 여기서만 정의)
+│   ├── reset.css           브라우저 기본 스타일 초기화
+│   ├── base.css            sr-only, 아이콘 크기(icon, icon-md …), 애니메이션
+│   ├── layout.css          헤더·왼쪽 메뉴·본문 틀(.page)
+│   └── components/         공통 UI(src/components/ui) 별 CSS — button.css, field.css, select.css …
+└── screens/                화면별 — 각 화면 컴포넌트에서 import
+    ├── login.css, notice.css, not-found.css
+    └── ui-demo/            UI 예시 화면 (demo.css = 예시 화면 공통 틀, 그 외 화면별)
+```
+
+- 클래스 이름은 `블록__요소--상태` 형식입니다. (예: `btn btn--primary btn--sm`, `notice__toolbar`, `login__social-btn--kakao`)
+- 화면별 CSS 는 그 화면 이름으로 시작하는 클래스만 씁니다. 전역 CSS 라 화면을 옮겨 다녀도 남아 있으므로, 이름이 겹치지 않게 하기 위함입니다.
+- 색은 `var(--blue-600)` 처럼 `variables.css` 의 변수를 씁니다.
+- 새 화면: `src/css/screens/<화면>.css` 를 만들고 화면 컴포넌트에서 `import "@/css/screens/<화면>.css";`.
+- 여러 화면에서 쓰게 되면 `src/css/common/` 으로 옮기고 `common/index.css` 에 추가합니다.
 
 ### 규칙
 

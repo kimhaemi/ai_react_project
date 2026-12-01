@@ -13,7 +13,7 @@ export interface DownloadButtonProps extends Omit<ButtonProps, "onClick" | "load
 }
 
 const DownloadIcon = () => (
-  <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+  <svg viewBox="0 0 24 24" className="icon" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
     <path d="M12 4v12m0 0-4-4m4 4 4-4" />
     <path d="M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1" />
   </svg>

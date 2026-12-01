@@ -21,11 +21,11 @@ export function Field({
   children,
 }: FieldBaseProps & { id: string; className?: string; children: ReactNode }) {
   return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
+    <div className={cn("field", className)}>
       {label && (
-        <label htmlFor={id} className="text-sm font-medium text-gray-700">
+        <label htmlFor={id} className="field__label">
           {label}
-          {required && <span className="ml-0.5 text-red-500">*</span>}
+          {required && <span className="field__required">*</span>}
         </label>
       )}
       {children}
@@ -37,13 +37,13 @@ export function Field({
 export function FieldMessage({ id, hint, error }: { id: string; hint?: ReactNode; error?: ReactNode }) {
   if (error) {
     return (
-      <p id={`${id}-error`} role="alert" className="text-xs text-red-600">
+      <p id={`${id}-error`} role="alert" className="field__msg field__msg--error">
         {error}
       </p>
     );
   }
   return hint ? (
-    <p id={`${id}-hint`} className="text-xs text-gray-500">
+    <p id={`${id}-hint`} className="field__msg">
       {hint}
     </p>
   ) : null;

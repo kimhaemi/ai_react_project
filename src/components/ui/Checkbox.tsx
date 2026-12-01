@@ -26,7 +26,7 @@ export function Checkbox({ ref, id, label, description, indeterminate = false, c
   return (
     <label
       htmlFor={inputId}
-      className={cn("inline-flex items-start gap-2 text-sm", disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer", className)}
+      className={cn("choice", disabled && "choice--disabled", className)}
     >
       <input
         ref={mergeRefs(inner, ref)}
@@ -34,13 +34,13 @@ export function Checkbox({ ref, id, label, description, indeterminate = false, c
         type="checkbox"
         disabled={disabled}
         aria-checked={indeterminate ? "mixed" : undefined}
-        className="mt-0.5 size-4 shrink-0 cursor-[inherit] accent-blue-600"
+        className="choice__input"
         {...props}
       />
       {(label || description) && (
-        <span className="flex flex-col">
-          {label && <span className="text-gray-800">{label}</span>}
-          {description && <span className="text-xs text-gray-500">{description}</span>}
+        <span className="choice__text">
+          {label && <span className="choice__label">{label}</span>}
+          {description && <span className="choice__desc">{description}</span>}
         </span>
       )}
     </label>
@@ -94,14 +94,14 @@ export function CheckboxGroup<V extends string = string>({
   };
 
   return (
-    <fieldset className={cn("flex flex-col gap-1.5", className)} aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}>
+    <fieldset className={cn("field", className)} aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}>
       {label && (
-        <legend className="mb-1.5 text-sm font-medium text-gray-700">
+        <legend className="field__legend">
           {label}
-          {required && <span className="ml-0.5 text-red-500">*</span>}
+          {required && <span className="field__required">*</span>}
         </legend>
       )}
-      <div className={cn("flex gap-x-5 gap-y-2", direction === "column" ? "flex-col" : "flex-wrap")}>
+      <div className={cn("choice-group", direction === "column" && "choice-group--column")}>
         {selectAllLabel && (
           <Checkbox
             label={selectAllLabel}

@@ -65,7 +65,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {/* 화면 오른쪽 아래 (모바일은 아래 가운데) */}
       <section
         aria-label="Notifications"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-[70] flex flex-col items-center gap-2 p-4 sm:inset-x-auto sm:right-0 sm:items-end"
+        className="toast-region"
       >
         {items.map((t) => (
           <ToastView key={t.id} item={t} onClose={() => dismiss(t.id)} />
@@ -82,18 +82,18 @@ export function useToast(): ToastApi {
 }
 
 // 상태 색은 상태 표시에만 사용 (아이콘 + 글자와 함께 표시해서 색만으로 구분하지 않음)
-const STYLES: Record<ToastType, { bar: string; icon: string; path: ReactNode }> = {
-  success: { bar: "bg-green-600", icon: "text-green-600", path: <path d="m5 12 5 5 9-10" /> },
-  info: { bar: "bg-blue-600", icon: "text-blue-600", path: <path d="M12 8h.01M11 12h1v5h1" /> },
-  warning: { bar: "bg-amber-500", icon: "text-amber-600", path: <path d="M12 8v5M12 16.5h.01" /> },
-  error: { bar: "bg-red-600", icon: "text-red-600", path: <path d="M8 8l8 8M16 8l-8 8" /> },
+// 색: src/css/common/components/toast.css 의 .toast--{type}
+const ICON_PATH: Record<ToastType, ReactNode> = {
+  success: <path d="m5 12 5 5 9-10" />,
+  info: <path d="M12 8h.01M11 12h1v5h1" />,
+  warning: <path d="M12 8v5M12 16.5h.01" />,
+  error: <path d="M8 8l8 8M16 8l-8 8" />,
 };
 
 function ToastView({ item, onClose }: { item: ToastItem; onClose: () => void }) {
   const { t } = useI18n();
   const duration = item.duration ?? (item.type === "error" ? 6000 : 4000);
   const [paused, setPaused] = useState(false);
-  const s = STYLES[item.type];
 
   // 마우스를 올리거나 포커스가 있으면 자동으로 닫히지 않음
   useEffect(() => {
@@ -110,20 +110,20 @@ function ToastView({ item, onClose }: { item: ToastItem; onClose: () => void }) 
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="toast-in pointer-events-auto relative flex w-full max-w-sm overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg"
+      className={cn("toast toast-in", `toast--${item.type}`)}
     >
-      <span className={cn("w-1 shrink-0", s.bar)} aria-hidden />
-      <div className="flex flex-1 items-start gap-3 py-3 pr-2 pl-3">
-        <svg viewBox="0 0 24 24" className={cn("mt-0.5 size-5 shrink-0", s.icon)} fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <span className="toast__bar" aria-hidden />
+      <div className="toast__body">
+        <svg viewBox="0 0 24 24" className="toast__icon" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <circle cx="12" cy="12" r="9.5" strokeWidth="1.75" />
-          {s.path}
+          {ICON_PATH[item.type]}
         </svg>
-        <div className="min-w-0 flex-1 text-sm">
-          <p className="font-semibold text-gray-900">
+        <div className="toast__content">
+          <p className="toast__title">
             <span className="sr-only">{t(`ui.toast.${item.type}`)}: </span>
             {item.title ?? t(`ui.toast.${item.type}`)}
           </p>
-          <div className="mt-0.5 break-words text-gray-600">{item.message}</div>
+          <div className="toast__message">{item.message}</div>
           {item.action && (
             <button
               type="button"
@@ -131,7 +131,7 @@ function ToastView({ item, onClose }: { item: ToastItem; onClose: () => void }) 
                 item.action!.onClick();
                 onClose();
               }}
-              className="mt-2 text-sm font-semibold text-blue-600 hover:underline"
+              className="toast__action"
             >
               {item.action.label}
             </button>
@@ -141,9 +141,9 @@ function ToastView({ item, onClose }: { item: ToastItem; onClose: () => void }) 
           type="button"
           onClick={onClose}
           aria-label={t("ui.toast.close")}
-          className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+          className="icon-btn"
         >
-          <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+          <svg viewBox="0 0 24 24" className="icon" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
             <path d="M6 6l12 12M18 6 6 18" />
           </svg>
         </button>

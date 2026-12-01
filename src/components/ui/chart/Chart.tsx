@@ -136,25 +136,25 @@ export function Chart({
   );
 
   return (
-    <figure aria-labelledby={titleId} className={cn("flex flex-col rounded-lg border border-gray-200 bg-white", className)}>
-      <figcaption className="flex flex-wrap items-start gap-3 px-5 pt-4">
-        <div className="min-w-0 flex-1">
-          <h3 id={titleId} className="font-semibold text-gray-900">
+    <figure aria-labelledby={titleId} className={cn("chart", className)}>
+      <figcaption className="chart__caption">
+        <div className="chart__heading">
+          <h3 id={titleId} className="chart__title">
             {title}
           </h3>
-          {description && <p className="mt-0.5 text-sm text-gray-500">{description}</p>}
+          {description && <p className="chart__desc">{description}</p>}
         </div>
-        <div className="flex gap-1">
+        <div className="chart__tools">
           <button
             type="button"
             onClick={() => setView(view === "chart" ? "table" : "chart")}
             aria-pressed={view === "table"}
-            className="rounded-md px-2 py-1 text-xs text-gray-600 hover:bg-gray-100"
+            className="chart__tool"
           >
             {view === "chart" ? t("ui.chart.showTable") : t("ui.chart.showChart")}
           </button>
           {csvFileName && (
-            <button type="button" onClick={exportCsv} className="rounded-md px-2 py-1 text-xs text-gray-600 hover:bg-gray-100">
+            <button type="button" onClick={exportCsv} className="chart__tool">
               CSV
             </button>
           )}
@@ -163,13 +163,13 @@ export function Chart({
 
       {/* 범례: 시리즈가 2개 이상일 때만 */}
       {series.length > 1 && (
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 px-5 pt-2 text-xs text-gray-600">
+        <ul className="chart__legend">
           {series.map((s, i) => (
-            <li key={s.key} className="flex items-center gap-1.5">
+            <li key={s.key} className="chart__legend-item">
               {type === "bar" ? (
-                <span className="size-2.5 rounded-sm" style={{ background: colorOf(s, i) }} />
+                <span className="chart__swatch" style={{ background: colorOf(s, i) }} />
               ) : (
-                <span className="h-0.5 w-3 rounded-full" style={{ background: colorOf(s, i) }} />
+                <span className="chart__swatch chart__swatch--line" style={{ background: colorOf(s, i) }} />
               )}
               {s.name}
             </li>
@@ -177,7 +177,7 @@ export function Chart({
         </ul>
       )}
 
-      <div className="px-2 pt-3 pb-3">
+      <div className="chart__body">
         {view === "table" ? (
           <ChartTable data={data} xKey={xKey} xLabel={xLabel ?? xKey} series={series} format={fmt.value} height={height} />
         ) : (
@@ -319,24 +319,24 @@ function ChartTooltip({
   const byKey = new Map(payload.map((p) => [String(p.dataKey), p.value]));
   const sum = series.reduce((acc, s) => acc + (Number(byKey.get(s.key)) || 0), 0);
   return (
-    <div className="min-w-36 rounded-md border border-gray-200 bg-white px-3 py-2 text-xs shadow-lg">
-      <p className="mb-1.5 font-medium text-gray-500">{String(label ?? "")}</p>
-      <ul className="flex flex-col gap-1">
+    <div className="chart-tooltip">
+      <p className="chart-tooltip__label">{String(label ?? "")}</p>
+      <ul className="chart-tooltip__list">
         {series.map((s, i) => (
-          <li key={s.key} className="flex items-center gap-2">
+          <li key={s.key} className="chart-tooltip__item">
             {type === "bar" ? (
-              <span className="size-2.5 shrink-0 rounded-sm" style={{ background: colorOf(s, i) }} />
+              <span className="chart__swatch" style={{ background: colorOf(s, i) }} />
             ) : (
-              <span className="h-0.5 w-3 shrink-0 rounded-full" style={{ background: colorOf(s, i) }} />
+              <span className="chart__swatch chart__swatch--line" style={{ background: colorOf(s, i) }} />
             )}
-            <b className="text-sm font-semibold text-gray-900">{format(byKey.get(s.key))}</b>
-            <span className="text-gray-500">{s.name}</span>
+            <b className="chart-tooltip__value">{format(byKey.get(s.key))}</b>
+            <span className="chart-tooltip__name">{s.name}</span>
           </li>
         ))}
       </ul>
       {total && series.length > 1 && (
-        <p className="mt-1.5 border-t border-gray-100 pt-1.5 text-gray-500">
-          {total} <b className="text-gray-900">{format(sum)}</b>
+        <p className="chart-tooltip__total">
+          {total} <b className="chart-tooltip__total-value">{format(sum)}</b>
         </p>
       )}
     </div>
@@ -359,13 +359,13 @@ function ChartTable({
   height: number;
 }) {
   return (
-    <div className="overflow-auto px-3" style={{ maxHeight: height }}>
-      <table className="w-full text-sm">
-        <thead className="sticky top-0 bg-white">
-          <tr className="border-b border-gray-200 text-left text-xs text-gray-500">
-            <th className="py-2 pr-4 font-medium">{xLabel}</th>
+    <div className="chart-table" style={{ maxHeight: height }}>
+      <table className="chart-table__table">
+        <thead>
+          <tr>
+            <th>{xLabel}</th>
             {series.map((s) => (
-              <th key={s.key} className="py-2 pr-4 text-right font-medium">
+              <th key={s.key} className="chart-table__num">
                 {s.name}
               </th>
             ))}
@@ -373,10 +373,10 @@ function ChartTable({
         </thead>
         <tbody>
           {data.map((row, i) => (
-            <tr key={i} className="border-b border-gray-100 last:border-0">
-              <td className="py-1.5 pr-4 text-gray-700">{row[xKey]}</td>
+            <tr key={i}>
+              <td>{row[xKey]}</td>
               {series.map((s) => (
-                <td key={s.key} className="py-1.5 pr-4 text-right text-gray-900 tabular-nums">
+                <td key={s.key} className="chart-table__num">
                   {format(row[s.key])}
                 </td>
               ))}

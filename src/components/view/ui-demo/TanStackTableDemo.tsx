@@ -18,6 +18,7 @@ import {
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { DemoPage, DemoSection, ValueView } from "./Demo";
 import { makeRows, won, RowCountPicker, useRowCount, OWNERS, STATUSES, type SampleRow } from "./grid-sample";
+import "@/css/screens/ui-demo/tanstack-table.css";
 
 // v9: 쓸 기능과 행 모델을 명시적으로 등록 (모듈 최상단에 두어 참조가 바뀌지 않게)
 const features = tableFeatures({
@@ -51,7 +52,7 @@ function EditCell({
   const [editing, setEditing] = useState(false);
   if (!editing)
     return (
-      <span className="block cursor-text truncate" onDoubleClick={() => setEditing(true)}>
+      <span className="tst__cell-text" onDoubleClick={() => setEditing(true)}>
         {String(value) + suffix}
       </span>
     );
@@ -61,7 +62,7 @@ function EditCell({
   };
   if (options)
     return (
-      <select autoFocus defaultValue={String(value)} onBlur={(e) => done(e.target.value)} onChange={(e) => done(e.target.value)} className="w-full">
+      <select autoFocus defaultValue={String(value)} onBlur={(e) => done(e.target.value)} onChange={(e) => done(e.target.value)} className="tst__editor">
         {options.map((o) => (
           <option key={o}>{o}</option>
         ))}
@@ -71,7 +72,7 @@ function EditCell({
     <input
       autoFocus
       defaultValue={String(value)}
-      className="w-full rounded border border-blue-400 px-1"
+      className="tst__editor tst__editor--input"
       onBlur={(e) => done(e.target.value)}
       onKeyDown={(e) => {
         if (e.key === "Enter") done(e.currentTarget.value);
@@ -188,17 +189,17 @@ const virtualizer = useVirtualizer({ count: table.getRowModel().rows.length, est
             value={String(table.state.globalFilter ?? "")}
             onChange={(e) => table.setGlobalFilter(e.target.value)}
             placeholder="전체 검색"
-            className="h-8 rounded border border-gray-300 px-2 text-sm"
+            className="demo-control"
           />
         </RowCountPicker>
-        <div ref={scrollRef} className="h-[480px] overflow-auto rounded border border-gray-200 text-sm">
-          <table className="w-full table-fixed border-collapse">
+        <div ref={scrollRef} className="tst">
+          <table className="tst__table">
             <colgroup>
               {table.getAllLeafColumns().map((c) => (
                 <col key={c.id} style={{ width: WIDTHS[c.id] }} />
               ))}
             </colgroup>
-            <thead className="sticky top-0 z-10 bg-gray-50">
+            <thead className="tst__head">
               {table.getHeaderGroups().map((g) => (
                 <tr key={g.id}>
                   {g.headers.map((h) => {
@@ -207,7 +208,7 @@ const virtualizer = useVirtualizer({ count: table.getRowModel().rows.length, est
                       <th
                         key={h.id}
                         onClick={h.column.getCanSort() ? h.column.getToggleSortingHandler() : undefined}
-                        className="h-9 cursor-pointer select-none border-b border-gray-200 px-2 text-left font-semibold"
+                        className="tst__th"
                       >
                         <table.FlexRender header={h} />
                         {dir && (dir.desc ? " ▼" : " ▲")}
@@ -226,11 +227,11 @@ const virtualizer = useVirtualizer({ count: table.getRowModel().rows.length, est
               {items.map((vi) => {
                 const row = rows[vi.index];
                 return (
-                  <tr key={row.id} className={row.getIsSelected() ? "bg-blue-50" : "hover:bg-gray-50"} style={{ height: ROW_HEIGHT }}>
+                  <tr key={row.id} className={row.getIsSelected() ? "tst__row tst__row--selected" : "tst__row"} style={{ height: ROW_HEIGHT }}>
                     {row.getAllCells().map((cell) => (
                       <td
                         key={cell.id}
-                        className={`truncate border-b border-gray-100 px-2 ${["id", "progress", "cost"].includes(cell.column.id) ? "text-right" : ""}`}
+                        className={["id", "progress", "cost"].includes(cell.column.id) ? "tst__td tst__td--num" : "tst__td"}
                       >
                         <table.FlexRender cell={cell} />
                       </td>
@@ -246,7 +247,7 @@ const virtualizer = useVirtualizer({ count: table.getRowModel().rows.length, est
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-right text-sm text-gray-600">
+        <p className="demo-total">
           {rows.length.toLocaleString()}행 · 선택 {selectedCount.toLocaleString()} · 진행률 평균 {summary.progress}% · 비용 합계 {summary.cost}
         </p>
         <ValueView value={{ log }} />

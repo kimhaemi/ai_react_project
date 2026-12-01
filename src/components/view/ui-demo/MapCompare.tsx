@@ -5,6 +5,7 @@ import { Button } from "@/components/ui";
 import type { MapPosition } from "@/components/ui/map";
 import { DemoPage, DemoSection } from "./Demo";
 import { CITY_HALL, MAP_PROVIDERS, PLACES } from "./map-sample";
+import "@/css/screens/ui-demo/map-compare.css";
 
 /** 붙이면서 확인한 설정 차이 (2026-11 기준). 요금은 자주 바뀌어서 적지 않음 — 각 콘솔에서 확인 */
 const ROWS: { label: string; kakao: string; google: string; naver: string }[] = [
@@ -28,7 +29,7 @@ export default function MapCompare() {
   return (
     <DemoPage wide title="지도 비교" description="카카오맵 · Google 지도 · 네이버 지도를 같은 마커로 나란히 띄워 비교합니다. 키가 없는 지도는 안내만 표시합니다.">
       <DemoSection title="같은 위치 나란히 보기" description="버튼을 누르면 세 지도가 같은 장소로 이동합니다.">
-        <div className="mb-3 flex flex-wrap gap-2">
+        <div className="demo-toolbar demo-toolbar--top">
           {PLACES.map((p) => (
             <Button
               key={p.id}
@@ -43,10 +44,10 @@ export default function MapCompare() {
             </Button>
           ))}
         </div>
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="map-compare__maps">
           {MAP_PROVIDERS.map((provider) => (
-            <div key={provider.id} className="min-w-0">
-              <h3 className="mb-2 text-sm font-semibold">{provider.name}</h3>
+            <div key={provider.id} className="map-compare__map">
+              <h3 className="map-compare__name">{provider.name}</h3>
               {provider.render({ center, zoom: provider.zoom, markers: PLACES, height: 360 })}
             </div>
           ))}
@@ -54,12 +55,12 @@ export default function MapCompare() {
       </DemoSection>
 
       <DemoSection title="설정 · 기능 차이" description="2026-11 기준. 무료 사용량과 요금은 자주 바뀌므로 각 콘솔에서 확인하세요.">
-        <table className="w-full table-fixed text-left text-sm">
+        <table className="compare-table">
           <thead>
-            <tr className="border-b border-gray-200 text-gray-500">
-              <th className="w-36 py-2 pr-3 font-medium">항목</th>
+            <tr>
+              <th className="compare-table__label-col">항목</th>
               {MAP_PROVIDERS.map((p) => (
-                <th key={p.id} className="py-2 pr-3 font-medium">
+                <th key={p.id}>
                   {p.name}
                 </th>
               ))}
@@ -67,11 +68,11 @@ export default function MapCompare() {
           </thead>
           <tbody>
             {ROWS.map((row) => (
-              <tr key={row.label} className="border-b border-gray-100 align-top">
-                <th className="py-2 pr-3 font-medium text-gray-700">{row.label}</th>
-                <td className="py-2 pr-3 break-words">{row.kakao}</td>
-                <td className="py-2 pr-3 break-words">{row.google}</td>
-                <td className="py-2 pr-3 break-words">{row.naver}</td>
+              <tr key={row.label}>
+                <th>{row.label}</th>
+                <td>{row.kakao}</td>
+                <td>{row.google}</td>
+                <td>{row.naver}</td>
               </tr>
             ))}
           </tbody>

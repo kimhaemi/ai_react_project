@@ -38,7 +38,6 @@
     "tui-grid": "^4.21.23"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
     "@types/express": "^5.0.6",
     "@types/multer": "^2.3.0",
     "@types/node": "^20",
@@ -47,7 +46,6 @@
     "@types/tabulator-tables": "^6.3.6",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
-    "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5"
   }

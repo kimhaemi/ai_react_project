@@ -74,7 +74,7 @@ export default function ChartDemo() {
         <Chart type="area" title="모바일 방문자 추이" data={MONTHLY} xKey="month" xLabel="월" series={[{ key: "mobile", name: "모바일" }]} unit="명" height={240} />
       </DemoSection>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="demo-grid demo-grid--loose demo-grid--lg-2">
         <DemoSection title="막대 차트 (묶음)" code={`<Chart type="bar" ... showValues />`}>
           <Chart
             type="bar"

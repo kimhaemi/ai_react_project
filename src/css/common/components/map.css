@@ -1,0 +1,18 @@
+/* 지도 공통 — src/components/ui/map, kakao-map, naver-map, google-map */
+.map-box { width: 100%; overflow: hidden; border: 1px solid var(--gray-200); border-radius: var(--radius-lg); }
+
+/* 키 없음 / 로딩 / 오류 안내 */
+.map-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid;
+  border-radius: var(--radius-lg);
+  padding: 0 1rem;
+  text-align: center;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-lh);
+}
+.map-notice--info { border-color: var(--gray-200); background: var(--gray-50); color: var(--gray-500); }
+.map-notice--warn { border-color: var(--amber-300); background: var(--amber-50); color: var(--amber-800); }
+.map-notice--error { border-color: var(--red-300); background: var(--red-50); color: var(--red-800); }

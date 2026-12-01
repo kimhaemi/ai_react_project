@@ -52,14 +52,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const motion = "duration-300 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none";
-
+  // 스타일: src/css/common/layout.css
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="app-shell">
       <Header onToggleMenu={toggleMenu} mobileMenuOpen={mobileOpen} desktopCollapsed={collapsed} />
-      <div className="flex flex-1">
+      <div className="app-shell__body">
         {/* PC 메뉴: 바깥 칸은 본문을 밀어내는 폭, 안쪽 aside 는 펼쳐질 때(마우스 올림) 본문 위로 겹쳐서 보임 */}
-        <div className={cn("relative z-20 hidden shrink-0 transition-[width] md:block", motion, collapsed ? "w-16" : "w-64")}>
+        <div className={cn("app-sidebar-slot", collapsed && "app-sidebar-slot--collapsed")}>
           <aside
             onMouseEnter={() => schedulePeek(true)}
             onMouseLeave={() => schedulePeek(false)}
@@ -67,12 +66,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             onBlur={(e) => {
               if (!e.currentTarget.contains(e.relatedTarget as Node | null)) schedulePeek(false);
             }}
-            className={cn(
-              "sticky top-14 flex h-[calc(100vh-3.5rem)] flex-col overflow-hidden border-r border-gray-200 bg-white transition-[width,box-shadow]",
-              motion,
-              expanded ? "w-64" : "w-16",
-              collapsed && peek && "shadow-[4px_0_24px_-4px_rgba(0,0,0,0.15)]",
-            )}
+            className={cn("app-sidebar", !expanded && "app-sidebar--compact", collapsed && peek && "app-sidebar--peek")}
           >
             <Sidebar compact={!expanded} />
           </aside>
@@ -80,26 +74,22 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* 모바일 메뉴: 항상 그려 두고 밀어 넣기/빼기 */}
         <div
-          className={cn("fixed inset-0 top-14 z-30 md:hidden", !mobileOpen && "pointer-events-none")}
+          className={cn("app-drawer", mobileOpen && "app-drawer--open")}
           aria-hidden={!mobileOpen}
           inert={!mobileOpen}
         >
           <div
-            className={cn("absolute inset-0 bg-black/30 transition-opacity", motion, mobileOpen ? "opacity-100" : "opacity-0")}
+            className="app-drawer__backdrop"
             onClick={() => setMobileOpen(false)}
           />
           <aside
-            className={cn(
-              "relative flex h-full w-72 max-w-[85vw] flex-col border-r border-gray-200 bg-white shadow-xl transition-transform",
-              motion,
-              mobileOpen ? "translate-x-0" : "-translate-x-full",
-            )}
+            className="app-drawer__panel"
           >
             <Sidebar onNavigate={() => setMobileOpen(false)} />
           </aside>
         </div>
 
-        <div className="flex min-w-0 flex-1 flex-col bg-gray-50">{children}</div>
+        <div className="app-main">{children}</div>
       </div>
     </div>
   );

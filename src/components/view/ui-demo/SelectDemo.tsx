@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button, Select, type SelectOption } from "@/components/ui";
 import { DemoPage, DemoSection, ValueView } from "./Demo";
 import { useToast } from "@/hooks";
+import "@/css/screens/ui-demo/select-demo.css";
 
 const CITIES = [
   { label: "서울", value: "seoul" },
@@ -49,7 +50,7 @@ export default function SelectDemo() {
         title="기본 / 선택 해제"
         code={`<Select label="지역" options={options} value={city} onChange={setCity} placeholder="지역을 선택하세요" clearable />`}
       >
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="demo-grid demo-grid--2">
           <Select label="지역" options={CITIES} value={city} onChange={setCity} placeholder="지역을 선택하세요" clearable hint="세종은 선택할 수 없습니다." />
           <Select
             label="상태"
@@ -71,7 +72,7 @@ export default function SelectDemo() {
   { label: "김민준", value: "u1", description: "개발팀", searchText: "김민준 개발팀 minjun" }, ...
 ]} value={user} onChange={setUser} />`}
       >
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="demo-grid demo-grid--2">
           <Select label="담당자" searchable clearable placeholder="담당자 검색" options={USERS} value={user} onChange={setUser} searchPlaceholder="이름, 부서, 영문 이름" />
           <Select label="지역 (검색)" searchable options={CITIES} defaultValue="seoul" />
         </div>
@@ -90,7 +91,7 @@ export default function SelectDemo() {
     </>
   )} />`}
       >
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="demo-grid demo-grid--2">
           <Select
             label="분류"
             searchable
@@ -107,7 +108,7 @@ export default function SelectDemo() {
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="flex-1 justify-start text-blue-600"
+                    className="select-demo__add"
                     disabled={!q || exists}
                     onClick={() => {
                       setCategories((list) => [...list, { label: q, value: q }]);
@@ -149,7 +150,7 @@ export default function SelectDemo() {
       </DemoSection>
 
       <DemoSection title="오류 / 비활성 / 크기" code={`<Select error="필수 항목입니다." />  <Select disabled />  <Select size="sm" />`}>
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="demo-grid demo-grid--3">
           <Select label="필수" required options={CITIES} error="필수 항목입니다." />
           <Select label="비활성" options={CITIES} defaultValue="seoul" disabled />
           <Select label="작은 크기" size="sm" options={CITIES} />

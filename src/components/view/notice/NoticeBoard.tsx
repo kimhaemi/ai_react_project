@@ -7,6 +7,7 @@ import { noticeApi } from "@/lib/api/notices";
 import type { Notice, NoticeInput } from "@/types/notice";
 import { useUI } from "@/hooks";
 import { NoticeGridSkeleton } from "./NoticeSkeleton";
+import "@/css/screens/notice.css";
 
 type FormState = { mode: "create" } | { mode: "edit"; notice: Notice };
 
@@ -187,14 +188,14 @@ export default function NoticeBoard() {
   const isFiltered = filtered.length !== notices.length;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="notice">
       <SearchBox fields={SEARCH_FIELDS} initialValues={INITIAL_SEARCH} onSearch={setSearch} loading={loading} />
 
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm text-gray-600">
+      <div className="notice__toolbar">
+        <span className="notice__count">
           {isFiltered ? (
             <>
-              검색 결과 <b className="text-blue-600">{filtered.length}</b>건 / 전체 {notices.length}건
+              검색 결과 <b className="notice__count-hit">{filtered.length}</b>건 / 전체 {notices.length}건
             </>
           ) : (
             <>
@@ -205,7 +206,7 @@ export default function NoticeBoard() {
         <Button size="sm" variant="ghost" onClick={reload} disabled={loading}>
           새로고침
         </Button>
-        <div className="ml-auto flex gap-2">
+        <div className="notice__toolbar-right">
           <Button variant="danger" onClick={() => remove(selectedIds)} disabled={selectedIds.length === 0 || isPending}>
             선택 삭제{selectedIds.length > 0 ? ` (${selectedIds.length})` : ""}
           </Button>
@@ -216,8 +217,8 @@ export default function NoticeBoard() {
       </div>
 
       {loadError && (
-        <div role="alert" className="flex items-center gap-3 rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          <span className="flex-1">{loadError}</span>
+        <div role="alert" className="notice__error">
+          <span className="notice__error-text">{loadError}</span>
           <Button size="sm" variant="secondary" onClick={reload}>
             다시 시도
           </Button>
@@ -239,15 +240,15 @@ export default function NoticeBoard() {
           onSelectionChanged={(e) => setSelectedIds(e.api.getSelectedRows().map((r) => r.id))}
         />
       )}
-      <p className="text-xs text-gray-500">제목·작성자 칸을 더블클릭하면 바로 고칠 수 있습니다. (Enter 저장, Esc 취소) 내용까지 고치려면 [수정] 버튼을 누르세요.</p>
+      <p className="notice__help">제목·작성자 칸을 더블클릭하면 바로 고칠 수 있습니다. (Enter 저장, Esc 취소) 내용까지 고치려면 [수정] 버튼을 누르세요.</p>
 
       {form && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          className="notice-modal"
           onMouseDown={(e) => e.target === e.currentTarget && closeForm()}
         >
-          <form onSubmit={submit} className="flex w-full max-w-2xl flex-col gap-4 rounded-lg bg-white p-6 text-gray-900 shadow-xl">
-            <h2 className="text-lg font-semibold">
+          <form onSubmit={submit} className="notice-modal__form">
+            <h2 className="notice-modal__title">
               {form.mode === "create" ? "공지사항 등록" : `공지사항 수정 (#${form.notice.id})`}
             </h2>
 
@@ -267,20 +268,20 @@ export default function NoticeBoard() {
               onChange={(e) => setValues((v) => ({ ...v, author: e.target.value }))}
             />
 
-            <label className="flex flex-col gap-1.5 text-sm font-medium text-gray-700">
+            <label className="field field__label">
               내용
               <textarea
                 rows={10}
                 maxLength={10000}
                 value={values.content}
                 onChange={(e) => setValues((v) => ({ ...v, content: e.target.value }))}
-                className="resize-y rounded-md border border-gray-300 px-3 py-2 font-normal text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="control notice-modal__textarea"
               />
             </label>
 
-            {error && <p className="text-sm text-red-600">{error}</p>}
+            {error && <p className="notice-modal__error">{error}</p>}
 
-            <div className="flex justify-end gap-2">
+            <div className="notice-modal__buttons">
               <Button variant="secondary" onClick={closeForm} disabled={isPending}>
                 취소
               </Button>

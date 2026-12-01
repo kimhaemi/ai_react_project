@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DemoPage, DemoSection } from "./Demo";
+import "@/css/screens/ui-demo/grid-compare.css";
 
 /**
  * 그리드 기능 비교표 (Syncfusion React Grid 기능 목록 기준).
@@ -271,17 +272,17 @@ const SORTED_FEATURES = FEATURES.map((f, i) => ({ f, i, score: support(f) }))
   .map(({ f, score }) => ({ ...f, score }));
 
 const MARK: Record<Mark, { icon: string; label: string; className: string }> = {
-  yes: { icon: "◎", label: "기본 제공", className: "text-blue-600" },
-  part: { icon: "○", label: "일부 제공", className: "text-emerald-600" },
-  diy: { icon: "△", label: "직접 구현", className: "text-amber-600" },
-  no: { icon: "✕", label: "없음 / 유료", className: "text-gray-400" },
+  yes: { icon: "◎", label: "기본 제공", className: "gc-mark--yes" },
+  part: { icon: "○", label: "일부 제공", className: "gc-mark--part" },
+  diy: { icon: "△", label: "직접 구현", className: "gc-mark--diy" },
+  no: { icon: "✕", label: "없음 / 유료", className: "gc-mark--no" },
 };
 
 const PICKS = [
   { title: "Syncfusion 에 가장 가까운 무료", body: "Tabulator. 커버율이 무료 그리드 중 가장 높음 (그룹 패널·컬럼 선택기·검색 UI 는 직접)." },
   { title: "Syncfusion 을 그대로 쓰기", body: "조건(연매출 100만$ 미만·개발자 5명 이하)에 맞으면 Community 라이선스로 전체 기능 무료. 키를 받으면 데모로 붙여 볼 수 있음." },
   { title: "무료 + 100만 행 이상", body: "RevoGrid (기능 균형) 또는 Glide (가장 빠르지만 정렬·필터 직접 구현)." },
-  { title: "디자인을 직접 맞춰야 함", body: "TanStack Table. 마크업을 전부 직접 만들어 Tailwind 디자인과 완전히 맞출 수 있음." },
+  { title: "디자인을 직접 맞춰야 함", body: "TanStack Table. 마크업을 전부 직접 만들어 프로젝트 공통 CSS 디자인과 완전히 맞출 수 있음." },
   { title: "국내 상용 + 기술지원", body: "RealGrid2. 그룹·합계·엑셀·트리 모두 기본 제공, 국내 지원." },
   { title: "이미 쓰는 것 유지", body: "AG Grid Community. 기본기는 가장 탄탄하나 그룹·엑셀·트리는 Enterprise(유료)." },
 ];
@@ -289,11 +290,11 @@ const PICKS = [
 function MarkCell({ cell }: { cell: Cell }) {
   const mk = MARK[cell.m];
   return (
-    <td className="border-b border-gray-100 px-1 py-2 text-center align-top">
-      <span className={`text-base font-semibold ${mk.className}`} title={mk.label}>
+    <td className="gc-table__mark">
+      <span className={`gc-mark gc-mark--lg ${mk.className}`} title={mk.label}>
         {mk.icon}
       </span>
-      {cell.note && <span className="mt-0.5 block text-[10px] leading-tight text-gray-500">{cell.note}</span>}
+      {cell.note && <span className="gc-table__note">{cell.note}</span>}
     </td>
   );
 }
@@ -306,35 +307,35 @@ export default function GridCompare() {
       description="Syncfusion React Grid 의 기능 목록을 기준으로, 프로젝트에 붙여 본 그리드 8종이 같은 기능을 얼마나 제공하는지 비교합니다. 각 그리드는 무료로 쓸 수 있는 범위 기준 (RealGrid2·Syncfusion 은 상용 전체 기능). 2026-11 기준."
     >
       <DemoSection title="Syncfusion 기준 기능 비교" description="행은 Syncfusion Grid 가 제공하는 기능입니다. 열은 Syncfusion 대비 커버율이 높은 순, 행은 같은 분류 안에서 지원하는 그리드가 많은 기능부터 정렬했습니다 (◎ 1점·○ 0.5점). 그리드 이름을 누르면 데모 화면으로 이동합니다.">
-        <div className="mb-3 flex flex-wrap gap-4 text-sm text-gray-600">
+        <div className="gc-legend">
           {Object.values(MARK).map((mk) => (
             <span key={mk.label}>
-              <span className={`font-semibold ${mk.className}`}>{mk.icon}</span> {mk.label}
+              <span className={`gc-mark ${mk.className}`}>{mk.icon}</span> {mk.label}
             </span>
           ))}
         </div>
-        <div className="overflow-hidden rounded border border-gray-200">
-          <table className="w-full table-fixed border-collapse text-xs break-keep [overflow-wrap:anywhere]">
+        <div className="gc-table-wrap">
+          <table className="gc-table">
             <colgroup>
-              <col className="w-[15%]" />
+              <col className="gc-table__label-col" />
               {SORTED_GRIDS.map((g) => (
                 <col key={g.key} />
               ))}
             </colgroup>
-            <thead className="bg-gray-50">
+            <thead>
               <tr>
-                <th className="border-b border-gray-200 px-2 py-2 text-left text-sm font-semibold">항목</th>
+                <th className="gc-table__corner">항목</th>
                 {SORTED_GRIDS.map((g, rank) => (
-                  <th key={g.key} className="border-b border-gray-200 px-1 py-2 text-center text-[13px] font-semibold">
-                    <span className="mb-0.5 block text-[11px] font-normal text-gray-400">{rank === 0 ? "기준" : `${rank}위`}</span>
+                  <th key={g.key} className="gc-table__grid">
+                    <span className="gc-table__rank">{rank === 0 ? "기준" : `${rank}위`}</span>
                     {g.href ? (
-                      <Link href={g.href} className="text-blue-600 hover:underline">
+                      <Link href={g.href} className="demo-link">
                         {g.name}
                       </Link>
                     ) : (
-                      <span className="text-gray-900">{g.name}</span>
+                      <span className="gc-table__grid-name">{g.name}</span>
                     )}
-                    <span className="block text-[11px] font-normal text-gray-500">{g.sub}</span>
+                    <span className="gc-table__sub">{g.sub}</span>
                   </th>
                 ))}
               </tr>
@@ -342,23 +343,23 @@ export default function GridCompare() {
             <tbody>
               {INFO.map((row) => (
                 <tr key={row.label}>
-                  <th className="border-b border-gray-100 px-2 py-2 text-left font-medium">{row.label}</th>
+                  <th className="gc-table__label">{row.label}</th>
                   {SORTED_GRIDS.map((g) => (
-                    <td key={g.key} className="border-b border-gray-100 px-1 py-2 text-center text-gray-700">
+                    <td key={g.key} className="gc-table__info">
                       {row.values[g.key]}
                     </td>
                   ))}
                 </tr>
               ))}
-              <tr className="bg-blue-50/60">
-                <th className="border-b border-gray-200 px-2 py-2 text-left font-semibold">
+              <tr className="gc-table__score-row">
+                <th className="gc-table__label">
                   Syncfusion 대비 커버율
-                  <span className="block text-[11px] font-normal text-gray-500">◎ 1점 · ○ 0.5점</span>
+                  <span className="gc-table__sub">◎ 1점 · ○ 0.5점</span>
                 </th>
                 {SORTED_GRIDS.map((g) => (
-                  <td key={g.key} className="border-b border-gray-200 px-1 py-2 text-center">
-                    <span className="text-base font-bold text-gray-900">{SCORE[g.key].pct}%</span>
-                    <span className="block text-[11px] text-gray-500">
+                  <td key={g.key} className="gc-table__score">
+                    <span className="gc-table__pct">{SCORE[g.key].pct}%</span>
+                    <span className="gc-table__sub">
                       ◎{SCORE[g.key].yes} ○{SCORE[g.key].part} / {FEATURES.length}
                     </span>
                   </td>
@@ -368,16 +369,16 @@ export default function GridCompare() {
                 const header = row.group !== SORTED_FEATURES[i - 1]?.group;
                 return [
                   header && (
-                    <tr key={`g-${row.group}`} className="bg-gray-50">
-                      <th colSpan={SORTED_GRIDS.length + 1} className="px-2 py-1.5 text-left text-xs font-semibold text-gray-500">
+                    <tr key={`g-${row.group}`} className="gc-table__group-row">
+                      <th colSpan={SORTED_GRIDS.length + 1} className="gc-table__group">
                         {row.group}
                       </th>
                     </tr>
                   ),
                   <tr key={row.label}>
-                    <th className="border-b border-gray-100 px-2 py-2 text-left font-medium">
+                    <th className="gc-table__label">
                       {row.label}
-                      <span className="block text-[11px] font-normal text-gray-500">
+                      <span className="gc-table__sub">
                         지원 {row.score} / {SORTED_GRIDS.length - 1}
                       </span>
                     </th>
@@ -390,24 +391,24 @@ export default function GridCompare() {
             </tbody>
           </table>
         </div>
-        <ol className="mt-3 space-y-0.5 text-xs text-gray-500">
+        <ol className="gc-footnotes">
           <li>¹ Syncfusion Community 라이선스: 연매출 100만 달러 미만, 개발자 5명 이하면 무료.</li>
           <li>² 공식 React 래퍼가 React 17 에서 멈춰 있어 본체를 직접 감쌈.</li>
           <li>³ 공식 지원은 React 18 까지지만 React 19 에서 동작 확인.</li>
           <li>⁴ MUI X 무료 버전은 한 페이지 최대 100행 (그 이상은 Pro).</li>
         </ol>
-        <p className="mt-2 text-xs text-gray-500">
+        <p className="gc-remark">
           ※ 렌더 시간은 이 프로젝트 데모에서 같은 데이터로 잰 대략값입니다 (헤드리스 Chromium, 운영 빌드). RealGrid2 는 라이선스 키가 없어 화면 동작은
           확인하지 못했고, Syncfusion 은 이 프로젝트에 데모가 없어 둘 다 문서 기준입니다. 유료 버전 조건은 바뀔 수 있으니 도입 전 각 사이트에서 다시 확인하세요.
         </p>
       </DemoSection>
 
       <DemoSection title="상황별 추천">
-        <ul className="grid gap-3 md:grid-cols-2">
+        <ul className="gc-picks">
           {PICKS.map((pick) => (
-            <li key={pick.title} className="rounded border border-gray-200 p-3">
-              <p className="font-semibold">{pick.title}</p>
-              <p className="mt-1 text-sm text-gray-600">{pick.body}</p>
+            <li key={pick.title} className="gc-pick">
+              <p className="demo-strong">{pick.title}</p>
+              <p className="gc-pick__body">{pick.body}</p>
             </li>
           ))}
         </ul>

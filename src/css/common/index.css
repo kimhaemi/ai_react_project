@@ -1,0 +1,23 @@
+/* ==========================================================================
+   공통 CSS 묶음 — src/app/layout.tsx 에서 한 번만 불러옴
+   화면별(개별) CSS 는 src/css/screens/ 에 두고 각 화면 컴포넌트에서 불러옴
+   ========================================================================== */
+@import "./variables.css";
+@import "./reset.css";
+@import "./base.css";
+@import "./layout.css";
+
+/* UI 공통 컴포넌트 (src/components/ui) */
+@import "./components/button.css";
+@import "./components/field.css";
+@import "./components/select.css";
+@import "./components/calendar.css";
+@import "./components/choice.css";
+@import "./components/overlay.css";
+@import "./components/skeleton.css";
+@import "./components/tree.css";
+@import "./components/search-box.css";
+@import "./components/file-upload.css";
+@import "./components/chart.css";
+@import "./components/map.css";
+@import "./components/grid.css";

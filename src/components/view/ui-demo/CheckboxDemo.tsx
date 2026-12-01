@@ -19,7 +19,7 @@ export default function CheckboxDemo() {
   return (
     <DemoPage title="Checkbox" description="단일 체크박스와 여러 개를 묶은 체크박스 그룹입니다. 그룹에는 '전체 선택'을 넣을 수 있습니다.">
       <DemoSection title="단일" code={`<Checkbox label="약관에 동의합니다" description="..." checked={agree} onChange={(e) => setAgree(e.target.checked)} />`}>
-        <div className="flex flex-col gap-3">
+        <div className="demo-stack">
           <Checkbox label="약관에 동의합니다" description="서비스 이용약관 및 개인정보 처리방침" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
           <Checkbox label="비활성" disabled />
           <Checkbox label="일부 선택 (indeterminate)" indeterminate readOnly />

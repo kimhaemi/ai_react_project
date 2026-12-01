@@ -22,7 +22,7 @@ toast.info("새 공지가 있습니다.");
 toast.warning("저장 공간이 부족합니다.");
 toast.error("서버에 연결할 수 없습니다.");`}
       >
-        <div className="flex flex-wrap gap-2">
+        <div className="demo-row">
           <Button onClick={() => toast.success("저장했습니다.")}>성공</Button>
           <Button variant="secondary" onClick={() => toast.info("새 공지사항이 등록되었습니다.")}>
             안내
@@ -45,7 +45,7 @@ toast.error("서버에 연결할 수 없습니다.");`}
 
 toast.info("직접 닫을 때까지 남아 있습니다.", { duration: 0 });`}
       >
-        <div className="flex flex-wrap gap-2">
+        <div className="demo-row">
           <Button
             variant="secondary"
             onClick={() =>

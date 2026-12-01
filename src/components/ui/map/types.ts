@@ -38,4 +38,5 @@ export function infoContent(text: string): HTMLDivElement {
 }
 
 export const DEFAULT_MAP_HEIGHT = 400;
-export const MAP_BOX_CLASS = "w-full overflow-hidden rounded-lg border border-gray-200";
+/** 지도 상자 — src/css/common/components/map.css */
+export const MAP_BOX_CLASS = "map-box";

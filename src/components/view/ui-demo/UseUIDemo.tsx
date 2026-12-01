@@ -26,7 +26,7 @@ await ui.alert("저장되었습니다.");                           // 알림 �
 if (await ui.confirm("삭제할까요?", { danger: true })) {}    // 확인 팝업 → true / false
 await ui.loading.wrap(api.save(data));                     // 끝날 때까지 화면 전체 로딩`}
       >
-        <div className="flex flex-wrap gap-2">
+        <div className="demo-row">
           <Button variant="secondary" onClick={() => ui.toast.success("저장했습니다.")}>
             ui.toast
           </Button>
@@ -69,7 +69,7 @@ await ui.loading.wrap(api.save(data));                     // 끝날 때까지 �
 });
 if (result) refresh();`}
       >
-        <div className="flex flex-wrap gap-2">
+        <div className="demo-row">
           <Button
             onClick={async () =>
               setLast({

@@ -1,0 +1,45 @@
+/* 차트 — src/components/ui/chart/Chart.tsx */
+.chart { display: flex; flex-direction: column; border: 1px solid var(--gray-200); border-radius: var(--radius-lg); background: #fff; }
+.chart__caption { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.75rem; padding: 1rem 1.25rem 0; }
+.chart__heading { min-width: 0; flex: 1; }
+.chart__title { font-weight: 600; color: var(--gray-900); }
+.chart__desc { margin-top: 0.125rem; font-size: var(--text-sm); line-height: var(--text-sm-lh); color: var(--gray-500); }
+.chart__tools { display: flex; gap: 0.25rem; }
+.chart__tool { border-radius: var(--radius-md); padding: 0.25rem 0.5rem; font-size: var(--text-xs); line-height: var(--text-xs-lh); color: var(--gray-600); }
+.chart__tool:hover { background: var(--gray-100); }
+.chart__legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; padding: 0.5rem 1.25rem 0; font-size: var(--text-xs); line-height: var(--text-xs-lh); color: var(--gray-600); }
+.chart__legend-item { display: flex; align-items: center; gap: 0.375rem; }
+.chart__swatch { width: 0.625rem; height: 0.625rem; flex-shrink: 0; border-radius: 0.125rem; }
+.chart__swatch--line { width: 0.75rem; height: 0.125rem; border-radius: 9999px; }
+.chart__body { padding: 0.75rem 0.5rem; }
+
+/* 마우스를 올렸을 때 상자 */
+.chart-tooltip {
+  min-width: 9rem;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  background: #fff;
+  padding: 0.5rem 0.75rem;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-lh);
+  box-shadow: var(--shadow-lg);
+}
+.chart-tooltip__label { margin-bottom: 0.375rem; font-weight: 500; color: var(--gray-500); }
+.chart-tooltip__list { display: flex; flex-direction: column; gap: 0.25rem; }
+.chart-tooltip__item { display: flex; align-items: center; gap: 0.5rem; }
+.chart-tooltip__value { font-size: var(--text-sm); line-height: var(--text-sm-lh); font-weight: 600; color: var(--gray-900); }
+.chart-tooltip__name { color: var(--gray-500); }
+.chart-tooltip__total { margin-top: 0.375rem; border-top: 1px solid var(--gray-100); padding-top: 0.375rem; color: var(--gray-500); }
+.chart-tooltip__total-value { color: var(--gray-900); }
+
+/* 표로 보기 */
+.chart-table { overflow: auto; padding: 0 0.75rem; }
+.chart-table__table { width: 100%; font-size: var(--text-sm); line-height: var(--text-sm-lh); }
+.chart-table__table thead { position: sticky; top: 0; background: #fff; }
+.chart-table__table thead tr { border-bottom: 1px solid var(--gray-200); text-align: left; font-size: var(--text-xs); line-height: var(--text-xs-lh); color: var(--gray-500); }
+.chart-table__table th { padding: 0.5rem 1rem 0.5rem 0; font-weight: 500; }
+.chart-table__table tbody tr { border-bottom: 1px solid var(--gray-100); }
+.chart-table__table tbody tr:last-child { border-bottom: 0; }
+.chart-table__table td { padding: 0.375rem 1rem 0.375rem 0; color: var(--gray-700); }
+.chart-table__table .chart-table__num { text-align: right; }
+.chart-table__table td.chart-table__num { color: var(--gray-900); font-variant-numeric: tabular-nums; }

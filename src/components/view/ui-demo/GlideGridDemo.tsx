@@ -130,7 +130,7 @@ export default function GlideGridDemo() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="작업명/담당자/상태 검색"
-            className="h-8 rounded border border-gray-300 px-2 text-sm"
+            className="demo-control"
           />
         </RowCountPicker>
         <DataEditor
@@ -155,7 +155,7 @@ export default function GlideGridDemo() {
           width="100%"
           height={460}
         />
-        <p className="mt-2 text-right text-sm text-gray-600">
+        <p className="demo-total">
           {summary.rows.toLocaleString()}행 · 진행률 평균 {summary.progressAvg}% · 비용 합계 {summary.costSum}
         </p>
         <ValueView value={{ checked: checked.length > 10 ? `${checked.length}개 선택` : checked, log }} />

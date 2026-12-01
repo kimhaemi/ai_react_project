@@ -14,12 +14,7 @@ export function MapNotice({
   return (
     <div
       style={{ height }}
-      className={cn(
-        "flex items-center justify-center rounded-lg border px-4 text-center text-sm",
-        tone === "info" && "border-gray-200 bg-gray-50 text-gray-500",
-        tone === "warn" && "border-amber-300 bg-amber-50 text-amber-800",
-        tone === "error" && "border-red-300 bg-red-50 text-red-800",
-      )}
+      className={cn("map-notice", `map-notice--${tone}`)}
     >
       <p>{children}</p>
     </div>

@@ -10,12 +10,6 @@ export interface RowAction<T> {
   hidden?: (row: T) => boolean;
 }
 
-const variantClass: Record<ActionVariant, string> = {
-  primary: "border-blue-500 text-blue-600 hover:bg-blue-50",
-  danger: "border-red-500 text-red-600 hover:bg-red-50",
-  default: "border-gray-400 text-gray-700 hover:bg-gray-50",
-};
-
 /** 수정/삭제 같은 행 버튼 열을 만들어 주는 헬퍼 */
 export function actionColumn<T>(
   actions: RowAction<T>[],
@@ -33,14 +27,14 @@ export function actionColumn<T>(
       const row = p.data;
       if (!row) return null;
       return (
-        <div className="flex h-full items-center gap-2">
+        <div className="dg-actions">
           {actions
             .filter((a) => !a.hidden?.(row))
             .map((a) => (
               <button
                 key={a.label}
                 type="button"
-                className={`rounded border px-2 py-0.5 text-xs ${variantClass[a.variant ?? "default"]}`}
+                className={`dg-action dg-action--${a.variant ?? "default"}`}
                 onClick={(e) => {
                   e.stopPropagation();
                   a.onClick(row);

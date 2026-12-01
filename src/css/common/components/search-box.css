@@ -1,0 +1,51 @@
+/* 게시판 상단 검색 영역 — src/components/ui/SearchBox.tsx */
+.search-box { border: 1px solid var(--gray-200); border-radius: var(--radius-lg); background: #fff; }
+.search-box__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  overflow: hidden;
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: var(--radius-lg);
+  background: var(--gray-200);
+}
+.search-box__item { display: flex; background: #fff; }
+.search-box__filler { display: none; background: #fff; }
+@media (min-width: 768px) {
+  .search-box__grid--cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+  .search-box__grid--cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .search-box__grid--cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .search-box__item--span-1 { grid-column: span 1 / span 1; }
+  .search-box__item--span-2 { grid-column: span 2 / span 2; }
+  .search-box__item--span-3 { grid-column: span 3 / span 3; }
+  .search-box__filler { display: block; }
+}
+.search-box__label {
+  display: flex;
+  width: 6rem;
+  flex-shrink: 0;
+  align-items: center;
+  background: var(--gray-50);
+  padding: 0 0.75rem;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-lh);
+  font-weight: 500;
+  color: var(--gray-700);
+}
+@media (min-width: 640px) {
+  .search-box__label { width: 7rem; }
+}
+.search-box__control { display: flex; min-height: 3rem; min-width: 0; flex: 1; align-items: center; padding: 0.5rem 0.75rem; }
+.search-box__control-inner { width: 100%; }
+.search-box__keyword { display: flex; gap: 0.5rem; }
+.search-box__keyword-type { width: 8rem; flex-shrink: 0; }
+.search-box__keyword-input { flex: 1; }
+.search-box__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  border-top: 1px solid var(--gray-200);
+  padding: 0.625rem 0.75rem;
+}

@@ -70,7 +70,7 @@ export default function FileUploadDemo() {
 // 고르면 바로 업로드 (버튼에 진행률 표시)
 <FileUpload variant="button" autoUpload buttonVariant="primary" buttonLabel="엑셀 업로드" accept=".xlsx,.xls,.csv" multiple={false} upload={...} />`}
       >
-        <div className="flex flex-col gap-5">
+        <div className="demo-stack demo-stack--xl">
           <FileUpload
             variant="button"
             label="첨부파일"
@@ -116,21 +116,21 @@ export default function FileUploadDemo() {
         {files === null ? (
           <SkeletonList rows={3} meta actions={2} />
         ) : files.length === 0 ? (
-          <p className="text-sm text-gray-500">아직 업로드된 파일이 없습니다.</p>
+          <p className="demo-muted">아직 업로드된 파일이 없습니다.</p>
         ) : (
-          <ul className="divide-y divide-gray-100 rounded-md border border-gray-200">
+          <ul className="demo-file-list">
             {files.map((f) => (
-              <li key={f.id} className="flex flex-wrap items-center gap-3 px-3 py-2 text-sm">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-gray-800" title={f.name}>
+              <li key={f.id} className="demo-file-list__item">
+                <div className="demo-file-list__info">
+                  <p className="demo-file-list__name" title={f.name}>
                     {f.name}
                   </p>
-                  <p className="text-xs text-gray-500">
+                  <p className="demo-note">
                     {formatBytes(f.size)} · {new Date(f.uploadedAt).toLocaleString()}
                   </p>
                 </div>
                 <DownloadButton size="sm" download={(onProgress) => fileApi.download(f.id, f.name, onProgress)} />
-                <Button size="sm" variant="ghost" className="text-red-600" onClick={() => remove(f)}>
+                <Button size="sm" variant="ghost" className="demo-file-list__delete" onClick={() => remove(f)}>
                   삭제
                 </Button>
               </li>

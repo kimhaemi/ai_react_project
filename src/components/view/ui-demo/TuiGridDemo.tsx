@@ -126,7 +126,7 @@ export default function TuiGridDemo() {
   onReady={(grid) => (gridRef.current = grid)}   // grid.export("xlsx") 등 직접 호출
 />`}
       >
-        <div className="mb-3 flex flex-wrap items-center gap-2">
+        <div className="demo-toolbar">
           {[1000, 10000, 100000].map((n) => (
             <Button
               key={n}
@@ -141,8 +141,8 @@ export default function TuiGridDemo() {
               {n.toLocaleString()}행
             </Button>
           ))}
-          <span className="text-sm text-gray-600">{renderMs != null && `렌더 ${renderMs.toFixed(0)}ms`}</span>
-          <div className="ml-auto flex gap-2">
+          <span className="demo-text">{renderMs != null && `렌더 ${renderMs.toFixed(0)}ms`}</span>
+          <div className="demo-toolbar__right">
             <Button size="sm" variant="secondary" onClick={() => gridRef.current?.export("xlsx", { fileName: "tui-grid-test" })}>
               엑셀 내보내기
             </Button>

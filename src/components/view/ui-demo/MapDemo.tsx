@@ -24,7 +24,7 @@ function MapDemo({ provider }: { provider: MapProvider }) {
         description="마커 클릭: 정보창 열기 / 버튼: 해당 장소로 이동 / 지도를 끌거나 확대하면 아래 값이 바뀝니다."
         code={provider.code}
       >
-        <div className="mb-3 flex flex-wrap items-center gap-2">
+        <div className="demo-toolbar">
           {PLACES.map((p) => (
             <Button
               key={p.id}
@@ -38,7 +38,7 @@ function MapDemo({ provider }: { provider: MapProvider }) {
               {p.title}
             </Button>
           ))}
-          <div className="ml-auto flex gap-2">
+          <div className="demo-toolbar__right">
             <Button size="sm" variant="secondary" onClick={() => setZoom((z) => clamp(z + provider.zoomInStep))}>
               확대
             </Button>
@@ -67,9 +67,9 @@ function MapDemo({ provider }: { provider: MapProvider }) {
         description="지도를 클릭한 위치에 마커를 추가합니다. 마커를 클릭하면 좌표가 보입니다."
         code={`onClick={(pos) => setPins((p) => [...p, { id: ..., ...pos, info: \`\${pos.lat}, \${pos.lng}\` }])}`}
       >
-        <div className="mb-3 flex items-center gap-2">
-          <span className="text-sm text-gray-600">마커 {pins.length}개</span>
-          <Button size="sm" variant="secondary" className="ml-auto" disabled={!pins.length} onClick={() => setPins([])}>
+        <div className="demo-toolbar">
+          <span className="demo-text">마커 {pins.length}개</span>
+          <Button size="sm" variant="secondary" className="demo-toolbar__push" disabled={!pins.length} onClick={() => setPins([])}>
             모두 지우기
           </Button>
         </div>

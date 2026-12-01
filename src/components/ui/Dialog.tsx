@@ -32,11 +32,12 @@ export interface DialogProps {
   closeOnBackdrop?: boolean;
 }
 
-const TONE_ICON: Record<DialogTone, { cls: string; path: ReactNode }> = {
-  info: { cls: "bg-blue-50 text-blue-600", path: <path d="M12 8h.01M11 12h1v5h1" /> },
-  success: { cls: "bg-green-50 text-green-600", path: <path d="m7 12 3.5 3.5L17 9" /> },
-  warning: { cls: "bg-amber-50 text-amber-600", path: <path d="M12 8v5M12 16.5h.01" /> },
-  danger: { cls: "bg-red-50 text-red-600", path: <path d="M12 8v5M12 16.5h.01" /> },
+// 색: src/css/common/components/dialog.css 의 .dialog__icon--{tone}
+const TONE_ICON: Record<DialogTone, ReactNode> = {
+  info: <path d="M12 8h.01M11 12h1v5h1" />,
+  success: <path d="m7 12 3.5 3.5L17 9" />,
+  warning: <path d="M12 8v5M12 16.5h.01" />,
+  danger: <path d="M12 8v5M12 16.5h.01" />,
 };
 
 /**
@@ -59,8 +60,6 @@ export function Dialog({ open, title, children, tone = "info", buttons, onClose,
     if (!open && el.open) el.close();
   }, [open]);
 
-  const icon = TONE_ICON[tone];
-
   return (
     <dialog
       ref={ref}
@@ -77,31 +76,31 @@ export function Dialog({ open, title, children, tone = "info", buttons, onClose,
       onMouseDown={(e) => {
         if (closeOnBackdrop && e.target === e.currentTarget) onClose(dismissValue);
       }}
-      className="dialog-in m-auto w-[calc(100%-2rem)] max-w-md rounded-xl bg-white p-0 text-gray-900 shadow-2xl backdrop:bg-black/40"
+      className="dialog dialog-in"
     >
       {open && (
-        <div className="flex flex-col gap-4 p-6">
-          <div className="flex gap-4">
-            <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-full", icon.cls)} aria-hidden>
-              <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round">
+        <div className="dialog__inner">
+          <div className="dialog__main">
+            <span className={cn("dialog__icon", `dialog__icon--${tone}`)} aria-hidden>
+              <svg viewBox="0 0 24 24" className="icon-md" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="12" cy="12" r="9.5" strokeWidth="1.75" />
-                {icon.path}
+                {TONE_ICON[tone]}
               </svg>
             </span>
-            <div className="min-w-0 flex-1 pt-1.5">
+            <div className="dialog__text">
               {title && (
-                <h2 id={titleId} className="text-base font-semibold">
+                <h2 id={titleId} className="dialog__title">
                   {title}
                 </h2>
               )}
               {children && (
-                <div id={bodyId} className={cn("text-sm whitespace-pre-line text-gray-600", !!title && "mt-1.5")}>
+                <div id={bodyId} className={cn("dialog__body", !!title && "dialog__body--with-title")}>
                   {children}
                 </div>
               )}
             </div>
           </div>
-          <div className="flex justify-end gap-2">
+          <div className="dialog__buttons">
             {buttons.map((b) => (
               <Button key={b.value} variant={b.variant ?? "secondary"} data-autofocus={b.autoFocus || undefined} onClick={() => onClose(b.value)}>
                 {b.label}

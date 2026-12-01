@@ -1,0 +1,57 @@
+/* 그리드 기능 비교표 화면 — src/components/view/ui-demo/GridCompare.tsx */
+
+/* 표시 기호 (◎ ○ △ ✕) */
+.gc-mark { font-weight: 600; }
+.gc-mark--lg { font-size: var(--text-base); line-height: var(--text-base-lh); }
+.gc-mark--yes { color: var(--blue-600); }
+.gc-mark--part { color: #059669; }
+.gc-mark--diy { color: var(--amber-600); }
+.gc-mark--no { color: var(--gray-400); }
+.gc-legend { margin-bottom: 0.75rem; display: flex; flex-wrap: wrap; gap: 1rem; font-size: var(--text-sm); line-height: var(--text-sm-lh); color: var(--gray-600); }
+
+/* 비교표 */
+.gc-table-wrap { overflow: hidden; border: 1px solid var(--gray-200); border-radius: var(--radius-sm); }
+.gc-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-lh);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.gc-table__label-col { width: 15%; }
+.gc-table thead { background: var(--gray-50); }
+.gc-table__corner,
+.gc-table__grid { border-bottom: 1px solid var(--gray-200); padding: 0.5rem; font-weight: 600; }
+.gc-table__corner { text-align: left; font-size: var(--text-sm); line-height: var(--text-sm-lh); }
+.gc-table__grid { padding-inline: 0.25rem; text-align: center; font-size: 13px; }
+.gc-table__rank { margin-bottom: 0.125rem; display: block; font-size: 11px; font-weight: 400; color: var(--gray-400); }
+.gc-table__grid-name { color: var(--gray-900); }
+.gc-table__sub { display: block; font-size: 11px; font-weight: 400; color: var(--gray-500); }
+
+.gc-table__label { border-bottom: 1px solid var(--gray-100); padding: 0.5rem; text-align: left; font-weight: 500; }
+.gc-table__info { border-bottom: 1px solid var(--gray-100); padding: 0.5rem 0.25rem; text-align: center; color: var(--gray-700); }
+.gc-table__mark { border-bottom: 1px solid var(--gray-100); padding: 0.5rem 0.25rem; text-align: center; vertical-align: top; }
+.gc-table__note { margin-top: 0.125rem; display: block; font-size: 10px; line-height: 1.25; color: var(--gray-500); }
+
+/* 커버율 줄 */
+.gc-table__score-row { background: rgb(239 246 255 / 0.6); }
+.gc-table__score-row .gc-table__label { border-bottom-color: var(--gray-200); font-weight: 600; }
+.gc-table__score { border-bottom: 1px solid var(--gray-200); padding: 0.5rem 0.25rem; text-align: center; }
+.gc-table__pct { font-size: var(--text-base); line-height: var(--text-base-lh); font-weight: 700; color: var(--gray-900); }
+
+/* 분류 제목 줄 */
+.gc-table__group-row { background: var(--gray-50); }
+.gc-table__group { padding: 0.375rem 0.5rem; text-align: left; font-size: var(--text-xs); line-height: var(--text-xs-lh); font-weight: 600; color: var(--gray-500); }
+
+.gc-footnotes { margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.125rem; font-size: var(--text-xs); line-height: var(--text-xs-lh); color: var(--gray-500); }
+.gc-remark { margin-top: 0.5rem; font-size: var(--text-xs); line-height: var(--text-xs-lh); color: var(--gray-500); }
+
+/* 상황별 추천 */
+.gc-picks { display: grid; gap: 0.75rem; }
+@media (min-width: 768px) {
+  .gc-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.gc-pick { border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 0.75rem; }
+.gc-pick__body { margin-top: 0.25rem; font-size: var(--text-sm); line-height: var(--text-sm-lh); color: var(--gray-600); }

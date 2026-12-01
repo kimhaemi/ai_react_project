@@ -62,14 +62,14 @@ export function LoadingProvider({ children }: { children: ReactNode }) {
         <div
           role="status"
           aria-live="polite"
-          className="toast-in fixed inset-0 z-[80] flex items-center justify-center bg-white/60 backdrop-blur-[1px]"
+          className="loading-overlay toast-in"
         >
-          <div className="flex flex-col items-center gap-3 rounded-xl bg-white px-6 py-5 shadow-xl ring-1 ring-gray-200">
-            <svg className="size-8 animate-spin text-blue-600" viewBox="0 0 24 24" fill="none" aria-hidden>
+          <div className="loading-overlay__box">
+            <svg className="loading-overlay__spinner spin" viewBox="0 0 24 24" fill="none" aria-hidden>
               <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.2" strokeWidth="3" />
               <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
             </svg>
-            <p className="text-sm text-gray-700">{message ?? t("ui.loading")}</p>
+            <p className="loading-overlay__text">{message ?? t("ui.loading")}</p>
           </div>
         </div>
       )}
