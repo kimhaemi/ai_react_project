@@ -22,6 +22,8 @@ export const env = {
   port: int("PORT", 3200),
   host: process.env.HOST || "0.0.0.0",
   noticeDataFile: path.resolve(process.cwd(), process.env.NOTICE_DATA_FILE ?? "data/notices.json"),
+  /** 가계부 저장 파일 */
+  ledgerDataFile: path.resolve(process.cwd(), process.env.LEDGER_DATA_FILE ?? "data/ledger.json"),
   /** 업로드 파일 저장 폴더 */
   uploadDir: path.resolve(process.cwd(), process.env.UPLOAD_DIR ?? "uploads"),
   /** 파일 1개 최대 크기 (MB) */

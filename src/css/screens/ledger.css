@@ -1,0 +1,81 @@
+/* 가계부 화면 — src/components/view/ledger */
+.ledger { display: flex; flex-direction: column; gap: 1rem; }
+
+/* 달 이동 + 건수 + 버튼 줄 */
+.ledger__toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.ledger__toolbar-right { margin-left: auto; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.ledger__month { display: flex; align-items: center; gap: 0.375rem; }
+.ledger__month-input { width: 10rem; }
+.ledger__year { min-width: 5rem; text-align: center; font-size: var(--text-lg); line-height: var(--text-lg-lh); }
+.ledger__count { font-size: var(--text-sm); line-height: var(--text-sm-lh); color: var(--gray-600); }
+.ledger__dirty { font-style: normal; font-size: var(--text-sm); line-height: var(--text-sm-lh); font-weight: 600; color: var(--amber-600); }
+.ledger__help { font-size: var(--text-xs); line-height: var(--text-xs-lh); color: var(--gray-500); }
+.ledger__grid-skeleton { height: 600px; }
+
+.ledger__error {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid var(--red-200);
+  border-radius: var(--radius-sm);
+  background: var(--red-50);
+  padding: 0.75rem 1rem;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-lh);
+  color: var(--red-700);
+}
+.ledger__error-text { flex: 1; }
+
+/* 수입은 파랑, 지출은 빨강 (그리드 칸 / 표 공통) */
+.ledger__cell--income { color: var(--blue-600); }
+.ledger__cell--expense { color: var(--red-600); }
+
+/* 여러 칸 배치 (PC 에서 2칸 / 3칸) */
+.ledger__columns { display: grid; align-items: start; gap: 1rem; }
+.ledger__stack { display: flex; flex-direction: column; gap: 1rem; }
+@media (min-width: 1024px) {
+  .ledger__columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ledger__columns--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* 합계 카드 */
+.ledger-totals { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+.ledger-totals__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  padding: 0.75rem 1rem;
+}
+.ledger-totals__label { font-size: var(--text-sm); line-height: var(--text-sm-lh); color: var(--gray-500); }
+.ledger-totals__value { margin: 0; font-size: var(--text-xl); line-height: var(--text-xl-lh); font-weight: 700; color: var(--gray-900); font-variant-numeric: tabular-nums; }
+.ledger-totals__value--income { color: var(--blue-600); }
+.ledger-totals__value--expense { color: var(--red-600); }
+
+/* 상자 (제목 + 내용) */
+.ledger-panel { border: 1px solid var(--gray-200); border-radius: var(--radius-lg); background: #fff; padding: 1rem; }
+.ledger-panel__title { margin-bottom: 0.75rem; font-size: var(--text-base); line-height: var(--text-base-lh); font-weight: 600; }
+.ledger-panel__count { margin-left: 0.25rem; font-size: var(--text-sm); font-weight: 400; color: var(--gray-500); }
+
+/* 요약 표 */
+.ledger-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); line-height: var(--text-sm-lh); }
+.ledger-table th,
+.ledger-table td { border-bottom: 1px solid var(--gray-100); padding: 0.5rem 0.75rem; text-align: left; }
+.ledger-table thead th { border-bottom-color: var(--gray-200); background: var(--gray-50); font-weight: 600; color: var(--gray-700); }
+.ledger-table tfoot th,
+.ledger-table tfoot td { border-top: 2px solid var(--gray-200); border-bottom: 0; font-weight: 700; }
+.ledger-table th.ledger-table__num,
+.ledger-table td.ledger-table__num { text-align: right; font-variant-numeric: tabular-nums; }
+.ledger-table__empty { text-align: center !important; color: var(--gray-500); }
+
+/* 분류 이름 목록 */
+.ledger-names { border: 1px solid var(--gray-200); border-radius: var(--radius-md); }
+.ledger-names__item { display: flex; align-items: center; gap: 0.25rem; padding: 0.25rem 0.25rem 0.25rem 0.75rem; font-size: var(--text-sm); }
+.ledger-names__item + .ledger-names__item { border-top: 1px solid var(--gray-100); }
+.ledger-names__text { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.btn.ledger-names__delete { color: var(--red-600); }
+.ledger-names__add { margin-top: 0.75rem; display: flex; gap: 0.5rem; }
+.ledger-names__add .control { flex: 1; }
+.ledger-names__msg { margin-top: 0.375rem; font-size: var(--text-xs); line-height: var(--text-xs-lh); color: var(--red-600); }

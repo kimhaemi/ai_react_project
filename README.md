@@ -62,6 +62,7 @@ pnpm lint
 | `NEXT_PUBLIC_GOOGLE_MAP_ID` | (비어 있음) | Google 고급 마커용 지도 ID. 비우면 테스트용 `DEMO_MAP_ID` |
 | `NEXT_PUBLIC_NAVER_MAP_KEY` | (비어 있음) | 네이버 지도 Client ID. 비우면 안내만 표시 |
 | `NOTICE_DATA_FILE` | `data/notices.json` | 공지사항 저장 파일 |
+| `LEDGER_DATA_FILE` | `data/ledger.json` | 가계부 저장 파일 |
 | `UPLOAD_DIR` | `uploads` | 업로드 파일 저장 폴더 |
 | `UPLOAD_MAX_SIZE_MB` | `10` | 파일 1개 최대 크기(MB) |
 | `UPLOAD_MAX_FILES` | `10` | 한 번에 올릴 수 있는 파일 수 |
@@ -76,6 +77,7 @@ pnpm lint
 |---|---|
 | 대시보드 | `/` |
 | 게시판 › 공지사항 | `/notice` |
+| 가계부 › 내역 입력 · 월별 요약 · 분류 관리 | `/ledger`, `/ledger/summary`, `/ledger/settings` |
 | UI 컴포넌트 › useUI 훅 | `/components/use-ui` |
 | UI 컴포넌트 › **그리드** › 기능 비교표 | `/components/grid-compare` |
 | UI 컴포넌트 › 그리드 › AG Grid (공통 DataGrid) | `/components/grid` |
@@ -142,12 +144,34 @@ Express 서버가 `/api` 아래에서 동작합니다 (`server/`).
 | GET / POST | `/api/notices` | 공지 목록 / 등록 |
 | GET / PUT / DELETE | `/api/notices/:id` | 공지 조회 / 수정 / 삭제 |
 | POST | `/api/notices/delete` | 공지 여러 건 삭제 |
+| GET / PUT | `/api/ledger/entries?month=YYYY-MM` | 가계부 한 달 내역 조회 / 통째로 저장 |
+| GET | `/api/ledger/summary?year=YYYY` | 가계부 연간 요약 (월별·분류별 합계) |
+| GET / PUT | `/api/ledger/settings` | 가계부 분류·결제 수단 |
 | GET | `/api/files/config` | 업로드 제한 설정 |
 | GET / POST | `/api/files` | 파일 목록 / 업로드 |
 | GET | `/api/files/:id/download` | 파일 다운로드 |
 | DELETE | `/api/files/:id` | 파일 삭제 |
 
 데이터는 로컬 파일(`data/`, `uploads/`)에 저장되며 git 에서 제외됩니다.
+
+## 가계부
+
+엑셀처럼 쓰는 가계부입니다. 화면은 `components/view/ledger/`, API 는 `server/routes/ledger.ts`, 타입은 `types/ledger.ts` 에 있습니다.
+
+- **내역 입력** (`/ledger`): AG Grid 칸을 바로 고칩니다 (칸 선택 후 입력 / Enter·더블클릭, Enter 반영 후 아래 칸, Tab 다음 칸). 고친 내용은 화면에만 있다가 **[저장] 또는 Ctrl+S** 로 그 달 내역을 한 번에 저장합니다. 저장 안 한 채로 달을 옮기거나 창을 닫으면 물어봅니다. 아무것도 입력하지 않은 줄은 저장하지 않습니다.
+- **월별 요약** (`/ledger/summary`): 한 해의 월별 수입·지출·잔액과 분류별 합계.
+- **분류 관리** (`/ledger/settings`): 내역에서 고르는 수입·지출 분류와 결제 수단. 처음에는 `DEFAULT_LEDGER_SETTINGS` 값을 씁니다.
+
+저장 파일(`data/ledger.json`) 구조:
+
+```json
+{
+  "settings": { "incomeCategories": ["월급"], "expenseCategories": ["식비"], "paymentMethods": ["현금"] },
+  "entries": [
+    { "id": "m1x2y3-ab12cd34", "date": "2026-12-01", "type": "expense", "category": "식비", "item": "점심", "amount": 9000, "payment": "현금", "memo": "" }
+  ]
+}
+```
 
 ## 모바일 (웹앱 · 안드로이드 · iOS)
 
@@ -172,7 +196,7 @@ src/
 │   │   ├── tui-grid/   TuiGrid (TOAST UI Grid 래퍼)  ← 그리드 비교용
 │   │   └── chart/      Chart (recharts)              ← import "@/components/ui/chart"
 │   ├── view/           화면 (페이지별 실제 UI 와 동작)
-│   │   ├── dashboard/  notice/  auth/  error/
+│   │   ├── dashboard/  notice/  ledger/  auth/  error/
 │   │   └── ui-demo/    공통 UI 예시 화면, 그리드 비교 화면(*GridDemo, GridCompare)
 │   ├── layout/         헤더, 왼쪽 메뉴 (앱 틀)
 │   ├── auth/           로그인 상태
@@ -262,7 +286,7 @@ src/css/
 │   ├── layout.css          헤더·왼쪽 메뉴·본문 틀(.page)
 │   └── components/         공통 UI(src/components/ui) 별 CSS — button.css, field.css, select.css …
 └── screens/                화면별 — 각 화면 컴포넌트에서 import
-    ├── login.css, notice.css, not-found.css
+    ├── login.css, notice.css, ledger.css, not-found.css
     └── ui-demo/            UI 예시 화면 (demo.css = 예시 화면 공통 틀, 그 외 화면별)
 ```
 

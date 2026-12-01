@@ -6,7 +6,7 @@ export interface MenuItem {
   labelKey: MessageKey;
   /** 하위 메뉴가 없는 항목만 링크를 가짐 */
   href?: string;
-  icon?: "home" | "board" | "components" | "settings";
+  icon?: "home" | "board" | "ledger" | "components" | "settings";
   children?: MenuItem[];
 }
 
@@ -27,6 +27,16 @@ export const MENU: MenuItem[] = [
           { id: "images", labelKey: "menu.board.archive.images", href: "/board/images" },
         ],
       },
+    ],
+  },
+  {
+    id: "ledger",
+    labelKey: "menu.ledger",
+    icon: "ledger",
+    children: [
+      { id: "ledger-entries", labelKey: "menu.ledger.entries", href: "/ledger" },
+      { id: "ledger-summary", labelKey: "menu.ledger.summary", href: "/ledger/summary" },
+      { id: "ledger-settings", labelKey: "menu.ledger.settings", href: "/ledger/settings" },
     ],
   },
   {
