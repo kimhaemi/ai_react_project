@@ -1,0 +1,57 @@
+# Next 빌드 (ci.yml, deploy.yml 에서 호출)
+# upload-artifact: true 로 호출하면 빌드 결과(.next)를 아티팩트로 올림 → 배포 단계에서 내려받아 사용
+name: Build
+
+on:
+  workflow_call:
+    inputs:
+      upload-artifact:
+        type: boolean
+        default: false
+      environment:
+        description: 빌드할 때 쓸 GitHub Environment (NEXT_PUBLIC_* 값을 vars 로 주입)
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: next build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ inputs.environment }}
+    env:
+      # NEXT_PUBLIC_* 는 빌드 시점에 코드에 들어감. 저장소/Environment 의 Variables 에 등록하면 반영됨 (비어 있으면 화면에 안내만 표시)
+      NEXT_PUBLIC_API_BASE_URL: ${{ vars.NEXT_PUBLIC_API_BASE_URL || '/api' }}
+      NEXT_PUBLIC_API_TIMEOUT: ${{ vars.NEXT_PUBLIC_API_TIMEOUT || '10000' }}
+      NEXT_PUBLIC_REALGRID_LICENSE: ${{ vars.NEXT_PUBLIC_REALGRID_LICENSE }}
+      NEXT_PUBLIC_KAKAO_MAP_KEY: ${{ vars.NEXT_PUBLIC_KAKAO_MAP_KEY }}
+      NEXT_PUBLIC_GOOGLE_MAP_KEY: ${{ vars.NEXT_PUBLIC_GOOGLE_MAP_KEY }}
+      NEXT_PUBLIC_GOOGLE_MAP_ID: ${{ vars.NEXT_PUBLIC_GOOGLE_MAP_ID }}
+      NEXT_PUBLIC_NAVER_MAP_KEY: ${{ vars.NEXT_PUBLIC_NAVER_MAP_KEY }}
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+
+      # Next 빌드 캐시 (재빌드 속도 개선)
+      - uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+
+      - run: pnpm build
+
+      - if: inputs.upload-artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: next-build
+          path: |
+            .next
+            !.next/cache
+          include-hidden-files: true
+          retention-days: 7

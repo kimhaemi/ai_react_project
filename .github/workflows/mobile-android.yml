@@ -1,0 +1,54 @@
+# 안드로이드 앱(Capacitor 껍데기) 디버그 APK 빌드
+# mobile/ 아래가 바뀔 때만 실행. 서명된 릴리스 빌드는 keystore 를 secrets 에 등록한 뒤 별도 job 으로 추가.
+name: Mobile - Android
+
+on:
+  push:
+    branches: [dev, main]
+    paths: ["mobile/**", ".github/workflows/mobile-android.yml"]
+  pull_request:
+    paths: ["mobile/**", ".github/workflows/mobile-android.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: mobile
+
+jobs:
+  assemble-debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # 앱이 열 웹 서버 주소. 저장소 Variables 에 MOBILE_SERVER_URL 을 등록하면 반영
+      MOBILE_SERVER_URL: ${{ vars.MOBILE_SERVER_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          working-directory: mobile
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+          cache-dependency-path: mobile/android/**/*.gradle*
+
+      - run: pnpm exec cap sync android
+
+      - name: Gradle assembleDebug
+        working-directory: mobile/android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: mobile/android/app/build/outputs/apk/debug/*.apk
+          retention-days: 7

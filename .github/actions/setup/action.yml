@@ -1,0 +1,34 @@
+# 공통 준비 단계: pnpm + Node 설치, 의존성 설치 (pnpm store 캐시)
+# 사용: - uses: ./.github/actions/setup
+#        with: { working-directory: mobile }   # 모바일 프로젝트일 때
+name: Setup Node + pnpm
+description: pnpm/Node 설치 후 의존성 설치
+
+inputs:
+  node-version:
+    description: Node 버전
+    default: "24"
+  pnpm-version:
+    description: pnpm 버전
+    default: "12"
+  working-directory:
+    description: package.json 이 있는 폴더
+    default: "."
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+      with:
+        version: ${{ inputs.pnpm-version }}
+
+    - uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: pnpm
+        cache-dependency-path: ${{ inputs.working-directory }}/pnpm-lock.yaml
+
+    - name: Install dependencies
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: pnpm install --frozen-lockfile

@@ -1,0 +1,32 @@
+# CI 진입점. 실제 작업은 reusable-*.yml 로 나눠 두고 여기서는 호출만 함.
+# 검사 항목을 추가하려면 reusable-xxx.yml 을 만들고 아래 jobs 에 한 줄 추가.
+name: CI
+
+on:
+  push:
+    branches: [dev, main]
+    paths-ignore: ["**.md", "mobile/**"]
+  pull_request:
+    branches: [dev, main]
+    paths-ignore: ["**.md", "mobile/**"]
+  workflow_dispatch:
+
+# 같은 브랜치/PR 에 새 커밋이 오면 이전 실행 취소
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    uses: ./.github/workflows/reusable-lint.yml
+
+  typecheck:
+    uses: ./.github/workflows/reusable-typecheck.yml
+
+  # lint·타입 검사가 통과해야 빌드
+  build:
+    needs: [lint, typecheck]
+    uses: ./.github/workflows/reusable-build.yml

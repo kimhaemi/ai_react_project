@@ -1,0 +1,40 @@
+# iOS 앱(Capacitor 껍데기) 시뮬레이터 빌드 — 서명 없이 컴파일만 확인
+# macOS 러너는 사용량이 많이 차감되므로 수동 실행만 허용.
+# TestFlight 배포는 인증서·프로비저닝 프로파일을 secrets 에 등록한 뒤 별도 job 으로 추가.
+name: Mobile - iOS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: mobile
+
+jobs:
+  build-simulator:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    env:
+      MOBILE_SERVER_URL: ${{ vars.MOBILE_SERVER_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          working-directory: mobile
+
+      - run: pnpm exec cap sync ios
+
+      - name: xcodebuild (simulator, no signing)
+        working-directory: mobile/ios/App
+        run: |
+          xcodebuild \
+            -project App.xcodeproj \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            build

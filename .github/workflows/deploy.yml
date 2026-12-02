@@ -1,0 +1,49 @@
+# 배포 (기초 틀). 수동 실행만 허용.
+# 1) 저장소 Settings > Environments 에 staging / production 을 만들고
+#    Variables(NEXT_PUBLIC_*) · Secrets(서버 접속 정보 등)를 등록
+# 2) 아래 deploy job 의 "TODO" 단계를 실제 배포 방식(SSH, Docker, 클라우드 등)으로 교체
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 배포 대상
+        type: choice
+        options: [staging, production]
+        default: staging
+
+# 같은 환경에 동시에 배포하지 않음 (진행 중인 배포는 취소하지 않고 대기)
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/reusable-build.yml
+    with:
+      upload-artifact: true
+      environment: ${{ inputs.environment }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build
+          path: .next
+
+      - name: TODO - 배포 단계 구현
+        run: |
+          echo "배포 대상: ${{ inputs.environment }}"
+          echo "커밋: ${{ github.sha }}"
+          echo "여기에 실제 배포 명령을 넣으세요. (예: rsync/ssh 로 서버 전송 후 pnpm start 재시작)"
+          ls -la .next
