@@ -37,7 +37,7 @@ jobs:
       - uses: ./.github/actions/setup
 
       # Next 빌드 캐시 (재빌드 속도 개선)
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .next/cache
           key: nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**') }}
