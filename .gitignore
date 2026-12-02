@@ -41,8 +41,8 @@ yarn-error.log*
 next-env.d.ts
 !.env.example
 
-# 게시판 데이터 (로컬 저장 파일)
-/data/notices.json
+# 로컬 저장 데이터 (공지사항·가계부 JSON)
+/data/
 
 # 업로드 파일
 /uploads/
