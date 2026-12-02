@@ -26,7 +26,7 @@ jobs:
       # 앱이 열 웹 서버 주소. 저장소 Variables 에 MOBILE_SERVER_URL 을 등록하면 반영
       MOBILE_SERVER_URL: ${{ vars.MOBILE_SERVER_URL }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
         with:
           working-directory: mobile
