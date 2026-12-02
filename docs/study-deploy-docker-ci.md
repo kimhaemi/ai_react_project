@@ -54,6 +54,7 @@
 | 7 | 커밋·푸시 (가계부 실제 데이터는 제외) | `dev` 브랜치에 커밋 4개 |
 | 8 | `.gitignore` 에 `/data/` 추가 | 가계부 JSON 이 실수로 올라가지 않음 |
 | 9 | 푸시할 때 GitHub Actions 가 안 돌게 변경 | `ci.yml`, `mobile-android.yml` 수정, 커밋 2개 |
+| 10 | 배포 워크플로를 docker / 일반(node) 방식으로 나눠 실제 배포되게 구현 + 롤백 | `deploy.yml`, `ssh-setup` 액션, `scripts/deploy/*.sh` |
 
 큰 그림으로 보면 이렇습니다.
 
@@ -1130,16 +1131,22 @@ jobs:                     # 할 일 묶음들
 ```
 .github/
 ├── actions/setup/action.yml         공통 준비 단계 (재사용 액션)
+├── actions/ssh-setup/action.yml     배포 서버 SSH 접속 준비 (deploy.yml 에서 사용)
 ├── workflows/
 │   ├── ci.yml                       CI 진입점 → 아래 reusable 3개를 호출
 │   ├── reusable-lint.yml            ESLint
 │   ├── reusable-typecheck.yml       tsc --noEmit
 │   ├── reusable-build.yml           next build (CI·배포 공용)
-│   ├── deploy.yml                   수동 배포 (기초 틀)
+│   ├── deploy.yml                   수동 배포 (docker / node 선택, 실패 시 되돌림)
 │   ├── pr-title.yml                 PR 제목 형식 검사
 │   ├── mobile-android.yml           안드로이드 디버그 APK
 │   └── mobile-ios.yml               iOS 시뮬레이터 빌드
 └── dependabot.yml                   의존성 업데이트 PR 자동 생성
+
+scripts/deploy/                      (워크플로가 SSH 로 서버에서 실행)
+├── remote.sh                        진입점: 서버를 배포할 커밋으로 맞춘 뒤 아래 중 하나 실행
+├── docker.sh                        docker 방식 배포·롤백
+└── node.sh                          일반(node + pm2) 방식 배포·롤백
 ```
 
 ### 15-1. 공통 준비 단계 — `actions/setup/action.yml`
@@ -1220,37 +1227,183 @@ typecheck ┘
   ```
   - 여기서도 [1-6](#1-6-next_public_-값이-빌드할-때-들어간다는-뜻) 의 원칙이 적용됩니다: `NEXT_PUBLIC_*` 는 GitHub 의 **Variables** 에서 빌드 시점에 넣습니다.
 
-### 15-4. `deploy.yml` — 수동 배포 (기초 틀)
+### 15-4. `deploy.yml` — 수동 배포 (docker / 일반 두 가지 방식)
+
+처음에는 실제 배포 단계가 `TODO`(echo 만 하는 빈 틀)였는데, **docker 방식과 일반(node) 방식으로 나눠 실제로 배포되게** 만들었습니다.
+
+#### (1) 실행할 때 고르는 것
 
 ```yaml
 on:
   workflow_dispatch:
     inputs:
-      environment:
+      environment:                      # 어디에?
         type: choice
-        options: [staging, production]   # 실행할 때 고르는 드롭다운
-
-concurrency:
-  group: deploy-${{ inputs.environment }}
-  cancel-in-progress: false              # 배포는 중간에 끊으면 위험 → 취소하지 않고 순서대로 대기
-
-jobs:
-  build:                                 # 고른 환경의 Variables 로 빌드 + 아티팩트 업로드
-    uses: ./.github/workflows/reusable-build.yml
-    with: { upload-artifact: true, environment: ${{ inputs.environment }} }
-  deploy:
-    needs: build
-    environment: ${{ inputs.environment }}   # 환경에 승인자를 걸면 여기서 승인 대기
-    steps:
-      - uses: actions/download-artifact@v4   # 빌드 결과 내려받기
-      - name: TODO - 배포 단계 구현          # ★ 아직 비어 있음 (echo 만 함)
+        options: [staging, production]
+      method:                           # 어떻게?
+        type: choice
+        options: [docker, node]
+        default: docker
 ```
 
-- **현재는 실제로 서버에 배포하지 않습니다.** TODO 단계를 실제 방식으로 바꿔야 합니다. Docker 를 쓴다면 가장 간단한 방법은 "SSH 로 서버에 접속해서 `git pull && docker compose ... up -d --build` 실행"입니다.
-- 처음 한 번 해야 할 설정 (GitHub 저장소 Settings):
-  1. **Environments** 에 `staging`, `production` 생성. `production` 에 **Required reviewers**(승인자)를 걸면 승인해야만 배포됨.
-  2. 각 Environment 의 **Variables** 에 `NEXT_PUBLIC_*` 등록.
-  3. 서버 접속 정보(SSH 키 등)는 **Secrets** 에 등록.
+GitHub › Actions › Deploy › **Run workflow** 를 누르면 세 가지를 고르는 화면이 나옵니다.
+
+| 고르는 것 | 의미 |
+|---|---|
+| Use workflow from (브랜치·태그) | **배포할 코드**. 이 커밋으로 서버를 맞춥니다. 예전 태그를 고르면 그 버전으로 되돌리는 데도 쓸 수 있습니다 |
+| environment | `staging`/`production` — 어느 서버에, 어느 환경의 값·비밀로 |
+| method | `docker`/`node` — 어떤 방식으로 |
+
+#### (2) 두 방식의 차이
+
+| | docker | node (일반) |
+|---|---|---|
+| 빌드는 어디서? | **서버**가 `docker compose up --build` 로 | **GitHub Actions** 가 `pnpm build` 로, 결과(`.next`)만 서버로 보냄 |
+| 서버에 깔려 있어야 하는 것 | git, Docker | git, Node 24, pnpm 12, pm2, rsync, curl |
+| 앱을 켜 두는 방법 | Docker 컨테이너 (`restart: unless-stopped`) | **pm2** (Node 앱을 계속 켜 두고 죽으면 다시 켜 주는 프로그램) |
+| 실패하면 | 이전 이미지 `react_test:prev` 로 되돌림 | 이전 빌드 `.next.prev` 로 되돌림 |
+
+왜 두 가지를 만들었나? Docker 를 쓸 수 없는 서버(회사 정책, 오래된 서버 등)도 있기 때문입니다. 어느 쪽이든 **실패하면 자동으로 이전 버전으로 되돌린다**는 원칙은 같습니다.
+
+#### (3) job 구성 — `if:` 로 방식 나누기
+
+```yaml
+jobs:
+  build:                               # node 방식일 때만: GitHub 에서 빌드
+    if: inputs.method == 'node'
+    uses: ./.github/workflows/reusable-build.yml
+    with: { upload-artifact: true, environment: ${{ inputs.environment }} }
+
+  deploy-node:                         # node 방식일 때만
+    if: inputs.method == 'node'
+    needs: build
+    ...
+
+  deploy-docker:                       # docker 방식일 때만
+    if: inputs.method == 'docker'
+    ...
+```
+
+- `if:` 조건이 거짓인 job 은 **건너뜀(skipped)** 으로 표시되고 실행되지 않습니다. 그래서 한 파일 안에 두 방식을 둘 수 있습니다.
+
+#### (4) 서버에 접속하는 방법 — SSH
+
+GitHub 의 컴퓨터(러너)가 우리 서버에 들어가서 명령을 실행해야 합니다. 이때 쓰는 것이 **SSH**(Secure Shell, 암호화된 원격 접속)입니다.
+
+- **SSH 키**: 비밀번호 대신 쓰는 열쇠 한 쌍.
+  - **개인 키**(private key): 절대 남에게 주면 안 되는 쪽. GitHub **Secret** `DEPLOY_SSH_KEY` 에 저장.
+  - **공개 키**(public key): 서버의 `~/.ssh/authorized_keys` 에 등록. "이 열쇠를 가진 사람은 들어와도 된다"는 뜻.
+  ```bash
+  ssh-keygen -t ed25519 -N "" -C "github-deploy" -f deploy_key   # deploy_key(개인), deploy_key.pub(공개) 생성
+  ssh-copy-id -i deploy_key.pub 계정@서버                          # 공개 키를 서버에 등록
+  ```
+- **호스트 키(known_hosts)**: 반대로 "내가 접속한 서버가 진짜 우리 서버인가"를 확인하는 값. 이걸 확인하지 않으면 누군가 가짜 서버로 가로채도 모릅니다(중간자 공격). `ssh-keyscan 서버` 출력을 Secret `DEPLOY_KNOWN_HOSTS` 에 넣고, 접속 설정에 `StrictHostKeyChecking yes`(모르는 서버면 접속 거부)를 걸었습니다.
+- 이 준비 과정을 두 job 에서 똑같이 쓰므로 **복합 액션** `.github/actions/ssh-setup/action.yml` 로 뺐습니다. 하는 일:
+  1. 필요한 Secret 이 비어 있으면 알아보기 쉬운 오류(`::error::배포 설정 누락: ...`)를 내고 중단
+  2. 개인 키를 `~/.ssh/id_deploy` 에 저장하고 권한을 `600`(나만 읽기·쓰기)으로 — SSH 는 권한이 넓은 키 파일을 거부합니다
+  3. `~/.ssh/config` 에 `deploy` 라는 별명으로 서버 정보 기록 → 이후 `ssh deploy '명령'` 한 줄로 접속
+  4. 실제로 한 번 접속해서 확인 (`SSH 접속 확인: 서버이름`)
+- 왜 외부 SSH 액션(예: 남이 만든 ssh-action)을 쓰지 않았나? 배포 키를 다루는 단계에 남의 코드를 넣으면, 그 코드가 바뀌었을 때 키가 새어 나갈 위험이 있습니다(공급망 위험). 러너에 기본으로 있는 `ssh`, `rsync`, `scp` 만 썼습니다.
+
+#### (5) 서버에서 실제로 하는 일 — `scripts/deploy/` 3개 파일
+
+워크플로 파일에 서버 명령을 길게 적지 않고 **스크립트 파일로 분리**했습니다. 이렇게 하면 ① 서버에서 손으로도 같은 스크립트로 배포할 수 있고 ② 테스트하기 쉽습니다.
+
+**`remote.sh` — 진입점** (워크플로가 SSH 로 넘겨 실행)
+
+```bash
+ssh deploy "bash -s -- <프로젝트폴더> <커밋> <docker|node>" < scripts/deploy/remote.sh
+```
+
+- `bash -s` = 실행할 스크립트를 **표준입력**(`<` 로 넣어 준 파일 내용)에서 읽음. 스크립트 파일을 서버에 미리 복사할 필요가 없습니다.
+- `--` 뒤의 값들이 스크립트의 `$1 $2 $3` 이 됩니다.
+- 값을 넘길 때 `printf '%q '` 로 감쌌습니다 → 공백이나 특수문자가 들어 있어도 **명령으로 해석되지 않게** 하는 안전장치입니다.
+
+하는 일:
+
+```bash
+PREV_SHA="$(git rev-parse HEAD)"          # 지금 서버의 커밋을 기억 (실패하면 여기로 되돌림)
+git fetch --quiet --tags origin           # GitHub 에서 최신 커밋 받아오기
+git checkout --quiet -f "$TARGET_SHA"     # 배포할 커밋으로 맞춤
+exec bash "scripts/deploy/$METHOD.sh" "$PREV_SHA"   # 그 커밋 안의 방식별 스크립트 실행
+```
+
+- `git checkout -f` 의 `-f`(force): 서버에서 누가 코드를 고쳐 놨어도 무시하고 맞춤. `data/`, `uploads/`, `.env*` 는 `.gitignore` 대상이라 **건드려지지 않습니다**. → **서버에서 코드를 직접 고치면 안 되는 이유**.
+- `exec` = 지금 셸을 그 스크립트로 바꿔치기. 스크립트의 성공/실패(종료 코드)가 그대로 워크플로까지 전달됩니다.
+
+**`docker.sh` — docker 방식**
+
+```
+1) 지금 이미지에 react_test:prev 라는 이름을 하나 더 붙여 보관
+2) docker compose up -d --build   (새 이미지 빌드 + 컨테이너 교체)
+3) 컨테이너가 healthy 가 될 때까지 5초마다 확인 (최대 180초)
+4) unhealthy 이거나 시간 초과 → rollback:
+     - git 을 이전 커밋으로
+     - react_test:prev 를 다시 latest 로 이름 붙이고 그 이미지로 컨테이너 재생성
+     - 실패(종료 코드 1)로 끝내서 GitHub 에 빨간 X 표시
+```
+
+- `--env-file .env.production.local --env-file .env.deploy`: compose 에 env 파일을 두 개 줄 수 있고, **뒤에 준 파일이 우선**합니다. 워크플로가 Environment Variables 의 `NEXT_PUBLIC_*` 중 **값이 있는 것만** `.env.deploy` 로 보내므로, GitHub 에 비워 둔 값은 서버 파일의 값을 그대로 씁니다.
+- 빌드 자체가 실패하면? compose 는 **빌드가 끝난 뒤에** 컨테이너를 바꾸므로, 빌드 실패 시 기존 컨테이너는 그대로 돌고 있습니다.
+
+**`node.sh` — 일반 방식**
+
+```
+1) pnpm install --frozen-lockfile        (tsx 가 devDependencies 라 --prod 금지)
+2) .next → .next.prev 로 보관, .next.deploy(Actions 가 올린 새 빌드) → .next 로 교체
+3) pm2 reload react_test   (처음이면 pm2 start pnpm --name react_test -- start)
+4) curl 로 /api/health 가 응답할 때까지 3초마다 확인 (최대 90초)
+5) 실패 → rollback: git 이전 커밋 + pnpm install + .next.prev 복원 + pm2 재시작
+```
+
+- 새 빌드를 바로 `.next` 에 덮어쓰지 않고 **옆 폴더 `.next.deploy` 에 먼저 올리는** 이유: 전송 도중에도 지금 돌고 있는 앱이 망가지지 않게 하려고. 다 올라온 뒤 폴더 이름만 바꾸므로 교체가 순식간입니다.
+- `SWAPPED` 변수: `.next` 를 **실제로 바꿔 끼운 뒤에만** 이전 빌드로 되돌립니다. 이 변수 없이 처음 만들었을 때, `pnpm install` 단계에서 실패하면 지금 잘 돌고 있는 빌드를 **더 오래된 빌드로 바꿔 버리는 버그**가 있어서 테스트 전에 코드를 다시 읽다가 찾아 고쳤습니다.
+- **rsync**: 폴더를 다른 컴퓨터로 효율적으로 복사하는 도구. 바뀐 파일만 보내고(`-a` 속성 유지, `-z` 압축), `--delete` 는 원본에 없는 파일을 대상에서도 지움.
+
+#### (6) 셸 스크립트 기초 문법 (이 스크립트들에 나온 것)
+
+| 문법 | 뜻 |
+|---|---|
+| `#!/usr/bin/env bash` | 이 파일을 bash 로 실행 |
+| `set -euo pipefail` | 오류 나면 바로 멈춤(`-e`), 없는 변수 쓰면 오류(`-u`), 파이프 중간 실패도 오류(`pipefail`) — 배포 스크립트의 기본 안전장치 |
+| `"$1"`, `"${1:-}"` | 첫 번째 인자 / 없으면 빈 값 |
+| `${HEALTH_TIMEOUT:-180}` | 환경 변수가 없으면 180 |
+| `cmd \|\| rollback` | cmd 가 실패하면 rollback 실행 |
+| `[ -f 파일 ]`, `[ -d 폴더 ]` | 파일/폴더가 있는가 |
+| `command -v pm2` | pm2 명령이 설치돼 있는가 |
+| `$SECONDS` | 스크립트 시작 후 지난 초 (시간 초과 계산에 사용) |
+| `>&2` | 오류 출력(stderr)으로 보내기 |
+| `exit 1` | 실패로 끝내기 (0 이 성공) |
+
+#### (7) 어떻게 테스트했나
+
+GitHub 에 올리기 전에 **내 PC 에 가짜 서버를 만들어** 워크플로와 똑같이 `remote.sh` 를 표준입력으로 넣어 실행했습니다. (실제 프로젝트 폴더·데이터는 건드리지 않도록 임시 폴더에 git clone 을 만들어 "서버" 역할을 시킴)
+
+| 테스트 | 결과 |
+|---|---|
+| docker 방식 정상 배포 (이전 커밋 → 새 커밋) | ✔ 이전 이미지 `prev` 보관, healthy, 코드가 새 커밋으로 |
+| `.env.deploy` 값이 빌드에 반영되는지 (`NEXT_PUBLIC_API_TIMEOUT=12000`) | ✔ 빌드 결과에 12000 이 들어감 |
+| docker 방식 실패 (일부러 시작하자마자 죽는 커밋) | ✔ unhealthy 감지 → 이전 이미지·이전 커밋으로 되돌림, 다시 healthy |
+| node 방식 첫 배포 (pm2 에 처음 등록) | ✔ pm2 online, `/api/health`·화면 200 |
+| node 방식 두 번째 배포 (reload, `.next.prev` 생성) | ✔ |
+| 출력을 파이프로 이을 때 멈추지 않는지 (실제 SSH 와 같은 조건) | ✔ |
+| node 방식 실패 (죽는 커밋) | ✔ 이전 `.next`·이전 커밋으로 되돌림, 다시 online |
+
+테스트 중 겪은 일 (배포 스크립트 문제가 아니라 테스트 환경 문제):
+
+- pm2 가 `EINVAL ... rpc.sock` 오류로 실패 → pm2 가 쓰는 **유닉스 소켓 경로는 리눅스에서 약 108자 제한**이 있는데, 임시 폴더 경로가 너무 길었습니다. 짧은 경로(심볼릭 링크)로 바꿔 해결.
+- 그 실패로 남은 pm2 데몬 5개가 CPU 를 100%씩 쓰면서 다음 테스트가 멈춤 → 프로세스를 찾아 종료(`kill`)한 뒤 다시 테스트. **테스트가 이상하게 멈추면 이전에 남은 프로세스부터 의심**하세요 (`ps -ef`, `uptime` 의 load average 확인).
+
+아직 확인하지 못한 것: 실제 GitHub 러너에서 실제 서버로 SSH 접속하는 부분(`ssh-setup` 액션)은 서버와 Secret 이 있어야 해서, 처음 실제로 실행할 때 확인해야 합니다.
+
+#### (8) 처음 한 번 해야 할 설정
+
+자세한 순서는 `DEPLOY.md › 배포 워크플로` 에 있습니다. 요약:
+
+1. 서버: 배포 계정으로 `git clone`, `.env.production.local` 작성, `data/`·`uploads/` 생성, (docker) Docker 설치 / (node) Node·pnpm·pm2·rsync 설치 + `pm2 startup`
+2. GitHub › Settings › Environments: `staging`, `production` 생성 (production 에 승인자 권장)
+3. Secrets: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`
+4. Variables: `DEPLOY_PATH`, (선택) `DEPLOY_SSH_PORT`, `NEXT_PUBLIC_*`
 
 ### 15-5. `pr-title.yml` — PR 제목 검사
 
@@ -1418,6 +1571,13 @@ pnpm start
 | `docker compose ps` 에 `unhealthy` | `/api/health` 응답 실패 | `docker compose logs` 로 오류 확인 |
 | CI 에서 `pnpm install` 실패 | lock 파일 미커밋 / 허용 목록 없음 | `pnpm-lock.yaml`, `pnpm-workspace.yaml` 커밋 |
 | 푸시했는데 CI 가 안 돎 | 의도된 설정 (16장) | PR 열기 또는 Actions › CI › Run workflow |
+| Deploy 실행 시 `배포 설정 누락: SSH_KEY ...` | Environment 에 Secret 미등록 | `DEPLOY_HOST`·`DEPLOY_USER`·`DEPLOY_SSH_KEY`·`DEPLOY_KNOWN_HOSTS` 등록 |
+| `Host key verification failed` | `DEPLOY_KNOWN_HOSTS` 가 틀림 / 서버가 바뀜 | `ssh-keyscan 서버` 결과로 다시 등록 (서버를 바꾼 게 아니라면 가로채기 의심) |
+| `Permission denied (publickey)` | 서버에 공개 키 미등록 / 계정 틀림 | `ssh-copy-id` 로 등록, `DEPLOY_USER` 확인 |
+| `DEPLOY_PATH 는 git 저장소가 아닙니다` | 서버에 clone 안 함 / 경로 틀림 | 서버에서 `git clone`, Variable `DEPLOY_PATH` 확인 |
+| `✖ 배포 실패 — 이전 버전으로 되돌립니다` | 새 버전이 상태 확인 실패 | Actions 로그에 함께 찍힌 앱 로그 확인. 서버는 이전 버전으로 돌아가 있음 |
+| `pm2 이(가) 설치되어 있지 않습니다` | node 방식인데 서버에 pm2 없음 | `npm install -g pm2` |
+| pm2 `EINVAL ... rpc.sock` | pm2 홈 경로가 너무 김 (소켓 경로 108자 제한) | `PM2_HOME` 을 짧은 경로로 |
 
 ---
 
@@ -1460,6 +1620,35 @@ IMAGE=react_test:prev docker compose up -d --no-build
 docker system df                         # 얼마나 쓰는지
 docker image prune                       # 이름 없는 이미지 삭제
 docker builder prune                     # 빌드 캐시 삭제 (다음 빌드 느려짐)
+```
+
+### 배포 (서버에서 직접, 또는 Actions 가 실행하는 것과 같은 명령)
+
+```bash
+cd ~/react_test && git pull
+
+# docker 방식
+bash scripts/deploy/docker.sh
+HEALTH_TIMEOUT=300 bash scripts/deploy/docker.sh      # 상태 확인 대기 시간 늘리기
+
+# node 방식 (빌드 결과를 .next.deploy 로 준비한 뒤)
+pnpm install --frozen-lockfile && pnpm build && rm -rf .next.deploy && mv .next .next.deploy
+bash scripts/deploy/node.sh
+
+# pm2
+pm2 ls                         # 앱 목록·상태
+pm2 logs react_test            # 로그
+pm2 reload react_test          # 재시작
+pm2 startup && pm2 save        # 서버 재부팅 후 자동 실행 등록
+```
+
+### SSH (배포 준비)
+
+```bash
+ssh-keygen -t ed25519 -N "" -C "github-deploy" -f deploy_key   # 배포 전용 키 만들기
+ssh-copy-id -i deploy_key.pub 계정@서버                          # 공개 키를 서버에 등록
+ssh -i deploy_key 계정@서버                                       # 접속 확인
+ssh-keyscan -p 22 서버                                          # 호스트 키 (DEPLOY_KNOWN_HOSTS 에 등록)
 ```
 
 ### 확인용
@@ -1568,11 +1757,11 @@ Next.js 16 의 Turbopack 은 Node 가 아니라 Rust 네이티브 코드로 폰�
 아무것도 실행되지 않습니다. CI 와 안드로이드 빌드는 PR·수동 실행, 배포와 iOS 는 수동 실행, PR 제목 검사는 PR 에서만 돕니다.
 </details>
 
-**Q10.** `deploy.yml` 을 실행하면 지금 실제 서버에 배포되나요?
+**Q10.** `deploy.yml` 을 실행하면 지금 실제 서버에 배포되나요? 실패하면 어떻게 되나요?
 
 <details><summary>정답</summary>
 
-아니요. 빌드와 아티팩트 업로드까지만 하고, 실제 배포 단계는 `TODO` 로 echo 만 합니다. SSH + `docker compose up` 같은 실제 명령으로 바꿔야 합니다.
+처음에는 TODO 틀이라 배포되지 않았지만, 지금은 됩니다. 실행할 때 `method` 로 docker / node 를 고르면 SSH 로 서버에 접속해 `scripts/deploy/<방식>.sh` 를 실행하고, 상태 확인에 실패하면 이전 버전으로 되돌립니다. 단, 서버 준비와 GitHub Secrets·Variables 등록을 먼저 해야 합니다.
 </details>
 
 **Q11.** `.gitignore` 에 `/data/` 를 추가하면, 이미 커밋된 `data/notices.json` 이 있었다면 어떻게 될까요?
@@ -1594,6 +1783,34 @@ Next.js 16 의 Turbopack 은 Node 가 아니라 Rust 네이티브 코드로 폰�
 <details><summary>정답</summary>
 
 데이터를 각 서버의 로컬 파일에 저장하므로, 사용자가 어느 서버에 접속했느냐에 따라 보이는 데이터가 달라집니다(데이터가 갈라짐). 늘리려면 먼저 공용 DB 로 옮겨야 합니다.
+</details>
+
+**Q14.** docker 방식과 node 방식에서 `NEXT_PUBLIC_*` 값은 각각 어디서 빌드에 들어가나요?
+
+<details><summary>정답</summary>
+
+docker 방식은 **서버**에서 빌드하므로, 워크플로가 Environment Variables 중 값이 있는 것만 서버의 `.env.deploy` 로 보내고 compose 가 `.env.production.local` 다음에 읽어 우선 적용합니다. node 방식은 **GitHub Actions** 에서 빌드하므로 Environment Variables 가 빌드 환경 변수로 바로 들어갑니다.
+</details>
+
+**Q15.** `DEPLOY_KNOWN_HOSTS` 를 등록하지 않고 `StrictHostKeyChecking no` 로 접속하면 왜 위험한가요?
+
+<details><summary>정답</summary>
+
+접속한 서버가 진짜인지 확인하지 않으므로, 누군가 중간에서 가짜 서버로 가로채도(중간자 공격) 배포 키로 접속하고 코드를 보내게 됩니다. 호스트 키를 미리 등록해 두면 다른 서버일 때 접속을 거부합니다.
+</details>
+
+**Q16.** node 방식에서 새 빌드를 `.next` 에 바로 덮어쓰지 않고 `.next.deploy` 로 먼저 올리는 이유는?
+
+<details><summary>정답</summary>
+
+전송하는 동안에도 지금 돌고 있는 앱이 쓰는 `.next` 가 망가지지 않게 하려고입니다. 다 올라온 뒤 폴더 이름만 바꿔 순식간에 교체하고, 이전 것은 `.next.prev` 로 남겨 실패 시 되돌립니다.
+</details>
+
+**Q17.** 서버의 프로젝트 폴더에서 코드를 직접 고쳐 두면 다음 배포 때 어떻게 되나요?
+
+<details><summary>정답</summary>
+
+`remote.sh` 가 `git checkout -f <커밋>` 으로 맞추므로 고친 내용이 사라집니다. 코드는 저장소에서 고치고 배포해야 합니다. (`data/`, `uploads/`, `.env*` 는 git 제외라 영향 없음)
 </details>
 
 ---
@@ -1664,6 +1881,10 @@ Next.js 16 의 Turbopack 은 Node 가 아니라 Rust 네이티브 코드로 폰�
 | **semantic versioning** | `메이저.마이너.패치` 버전 규칙 |
 | **slim 이미지** | 불필요한 것을 뺀 작은 베이스 이미지 |
 | **socket (소켓)** | 프로그램끼리 통신하는 통로 파일 (`docker.sock`) |
+| **SSH / SSH 키** | 암호화된 원격 접속 / 비밀번호 대신 쓰는 개인 키·공개 키 한 쌍 |
+| **known_hosts (호스트 키)** | 접속한 서버가 진짜인지 확인하는 값 (`ssh-keyscan`) |
+| **pm2** | Node 앱을 계속 켜 두고 죽으면 다시 켜 주는 프로세스 관리자 |
+| **rsync** | 바뀐 파일만 효율적으로 다른 컴퓨터에 복사하는 도구 |
 | **SSL_CERT_FILE** | 믿을 인증서 묶음 파일을 지정하는 표준 환경 변수 |
 | **sudo** | 관리자 권한으로 명령 실행 |
 | **systemd / systemctl** | 리눅스 서비스 관리자 / 그 명령 |
@@ -1695,10 +1916,13 @@ Next.js 16 의 Turbopack 은 Node 가 아니라 Rust 네이티브 코드로 폰�
 | `.github/` (전체) | 처음 커밋 | CI·배포·PR 검사·모바일·Dependabot | [15장](#15-이-프로젝트의-워크플로-파일-하나씩-읽기) |
 | `.github/workflows/ci.yml` | 수정 | push 트리거 제거 | [16장](#16-푸시할-때-워크플로가-안-돌게-바꾼-이유와-방법) |
 | `.github/workflows/mobile-android.yml` | 수정 | push 트리거 제거 | [16장](#16-푸시할-때-워크플로가-안-돌게-바꾼-이유와-방법) |
+| `.github/workflows/deploy.yml` | 수정 | docker / node 방식 선택, 실제 배포 | [15-4](#15-4-deployyml--수동-배포-docker--일반-두-가지-방식) |
+| `.github/actions/ssh-setup/action.yml` | 새로 | 배포 서버 SSH 접속 준비 | [15-4](#15-4-deployyml--수동-배포-docker--일반-두-가지-방식) |
+| `scripts/deploy/remote.sh`, `docker.sh`, `node.sh` | 새로 | 서버에서 실행하는 배포·롤백 스크립트 | [15-4](#15-4-deployyml--수동-배포-docker--일반-두-가지-방식) |
 
 ### 다음에 공부하면 좋은 것
 
-1. `deploy.yml` 의 TODO 를 실제 배포(SSH + `docker compose up`)로 채워 보기
+1. 실제 서버를 하나 준비해 `deploy.yml` 을 docker / node 방식으로 각각 실행해 보기 (일부러 실패하는 커밋으로 롤백도)
 2. nginx 리버스 프록시 + https(Let's Encrypt) 붙이기
 3. 이미지를 GitHub Container Registry(ghcr.io)에 올리고 서버에서는 `pull` 만 하는 방식
 4. 파일 저장을 DB(PostgreSQL, SQLite 등)로 옮기기 — 서버를 여러 대로 늘리기 위한 준비

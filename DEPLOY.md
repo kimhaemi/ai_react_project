@@ -19,7 +19,11 @@
 | [`compose.yaml`](compose.yaml) | 운영 실행. 포트 연결, `data/`·`uploads/` 볼륨, 재시작 정책, 환경 변수 주입 |
 | [`pnpm-workspace.yaml`](pnpm-workspace.yaml) | pnpm 설정. 설치 스크립트를 허용할 패키지(`allowBuilds`). pnpm 11+ 는 허용 안 된 빌드가 있으면 `pnpm install` 이 실패하므로 Docker·CI 에 꼭 필요 |
 | [`.dockerignore`](.dockerignore) | 이미지에 넣지 않을 파일 (`.env*`, `data/`, `uploads/`, `node_modules`, `mobile/` 등) |
-| [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) | GitHub Actions 수동 배포 (기초 틀, [아래](#배포-워크플로) 참고) |
+| [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) | GitHub Actions 수동 배포. 실행할 때 **docker / node(일반)** 방식 선택 ([아래](#배포-워크플로) 참고) |
+| [`.github/actions/ssh-setup/action.yml`](.github/actions/ssh-setup/action.yml) | 배포 서버 SSH 접속 준비 (키·호스트 키 저장, `deploy` 라는 이름으로 접속) |
+| [`scripts/deploy/remote.sh`](scripts/deploy/remote.sh) | 서버에서 실행되는 진입점. 프로젝트 폴더를 배포할 커밋으로 맞춘 뒤 아래 스크립트 실행 |
+| [`scripts/deploy/docker.sh`](scripts/deploy/docker.sh) | Docker 방식: 이전 이미지 보관 → 빌드·교체 → healthy 대기 → 실패 시 되돌림 |
+| [`scripts/deploy/node.sh`](scripts/deploy/node.sh) | 일반 방식: `pnpm install` → `.next` 교체 → pm2 재시작 → `/api/health` 대기 → 실패 시 되돌림 |
 
 ## Docker 설치
 
@@ -139,17 +143,97 @@ pnpm start                            # http://<서버>:3200
 
 ### 배포 워크플로
 
-처음 한 번:
+GitHub › **Actions › Deploy › Run workflow** 에서 직접 실행합니다 (푸시로는 실행되지 않음). 실행할 때 두 가지를 고릅니다.
+
+| 입력 | 값 | 설명 |
+|---|---|---|
+| `environment` | `staging` / `production` | 어느 서버에, 어느 Environment 의 값·비밀로 배포할지 |
+| `method` | `docker` (기본) / `node` | 배포 방식 |
+| (Use workflow from) | 브랜치·태그 | **배포할 코드**. 이 커밋으로 서버를 맞춤. 예전 태그를 고르면 그 버전으로 되돌리기도 가능 |
+
+두 방식 비교:
+
+| | docker | node (일반) |
+|---|---|---|
+| 빌드 위치 | **서버**에서 `docker compose ... up -d --build` | **GitHub Actions** 에서 `pnpm build` 후 `.next` 만 서버로 전송 |
+| 서버에 필요한 것 | git, Docker | git, Node 24, pnpm 12, pm2, rsync, curl |
+| `NEXT_PUBLIC_*` 값 | Environment Variables → 서버의 `.env.deploy` 로 전달 (비어 있으면 서버의 `.env.production.local` 값 사용) | Environment Variables 로 Actions 에서 빌드 |
+| 실행·재시작 | 컨테이너 교체 (`restart: unless-stopped`) | pm2 (`react_test` 라는 이름, 처음이면 등록) |
+| 상태 확인 | 컨테이너가 `healthy` 가 될 때까지 (최대 180초) | `http://127.0.0.1:<PORT>/api/health` 응답까지 (최대 90초) |
+| 실패하면 | 이전 이미지(`react_test:prev`)·이전 커밋으로 되돌림 | 이전 `.next`(`.next.prev`)·이전 커밋으로 되돌리고 pm2 재시작 |
+
+흐름:
+
+```
+Run workflow (environment, method)
+│
+├─ method = docker
+│   └ deploy-docker : SSH 접속 → NEXT_PUBLIC_* 를 서버 .env.deploy 로 전송
+│                     → 서버에서 remote.sh: git fetch + checkout <커밋> → scripts/deploy/docker.sh
+│
+└─ method = node
+    ├ build         : Environment Variables 로 pnpm build → .next 를 아티팩트로 업로드
+    └ deploy-node   : SSH 접속 → .next 를 서버 .next.deploy 로 rsync
+                      → 서버에서 remote.sh: git fetch + checkout <커밋> → scripts/deploy/node.sh
+```
+
+#### 처음 한 번: 서버 준비
+
+```bash
+# 1) 배포 계정으로 서버에 접속해 프로젝트를 clone (비공개 저장소면 Deploy key 등록 필요)
+git clone https://github.com/<소유자>/<저장소>.git ~/react_test
+cd ~/react_test
+
+# 2) 운영 환경 변수 (PORT, UPLOAD_* 등 서버 쪽 값. docker 방식이면 NEXT_PUBLIC_* 기본값도 여기)
+cp .env.example .env.production.local && vi .env.production.local
+mkdir -p data uploads
+
+# 3-a) docker 방식: Docker 설치 + 배포 계정을 docker 그룹에 ("Docker 설치" 참고)
+# 3-b) node 방식:   Node 24, pnpm 12, pm2, rsync 설치
+npm install -g pnpm@12 pm2
+pm2 startup        # 출력되는 sudo 명령을 실행하면 서버 재부팅 후 pm2 가 앱을 다시 띄움
+```
+
+- 서버의 프로젝트 폴더는 배포 때 `git checkout -f <커밋>` 으로 맞춰집니다. **서버에서 코드를 직접 고치지 마세요** (배포 때 사라집니다). `data/`, `uploads/`, `.env*` 는 git 제외라 영향이 없습니다.
+- `.env.deploy` 는 워크플로가 매번 덮어쓰는 파일이라 직접 고치지 않습니다.
+
+#### 처음 한 번: GitHub 설정
 
 1. 저장소 **Settings › Environments** 에 `staging`, `production` 을 만듭니다. `production` 에는 승인자(Required reviewers)를 걸어 두면 실수로 배포되는 것을 막을 수 있습니다.
-2. 각 Environment 의 **Variables** 에 `NEXT_PUBLIC_*` 값을 등록합니다 (`NEXT_PUBLIC_API_BASE_URL` 은 비우면 `/api`, `NEXT_PUBLIC_API_TIMEOUT` 은 `10000`, 지도·RealGrid 키는 비우면 화면에 안내만 표시).
-3. 서버 접속 정보(호스트, SSH 키 등)는 Environment 의 **Secrets** 에 등록합니다.
+2. SSH 키를 새로 만들어 서버에 등록합니다 (배포 전용 키, 비밀번호 없이).
+   ```bash
+   ssh-keygen -t ed25519 -N "" -C "github-deploy" -f deploy_key
+   ssh-copy-id -i deploy_key.pub <계정>@<서버>      # 서버의 ~/.ssh/authorized_keys 에 공개 키 추가
+   ssh-keyscan -p 22 <서버>                         # 출력 전체를 DEPLOY_KNOWN_HOSTS 에 등록
+   ```
+3. 각 Environment 에 아래 값을 등록합니다.
+
+   | 종류 | 이름 | 값 |
+   |---|---|---|
+   | Secret | `DEPLOY_HOST` | 서버 주소 (IP 또는 도메인) |
+   | Secret | `DEPLOY_USER` | 접속 계정 |
+   | Secret | `DEPLOY_SSH_KEY` | `deploy_key`(개인 키) 파일 내용 전체 |
+   | Secret | `DEPLOY_KNOWN_HOSTS` | `ssh-keyscan` 출력. 가짜 서버로 접속하는 것을 막음 (없으면 배포 중단) |
+   | Variable | `DEPLOY_PATH` | 서버의 프로젝트 폴더 (예: `/home/deploy/react_test`) |
+   | Variable | `DEPLOY_SSH_PORT` | SSH 포트 (비우면 22) |
+   | Variable | `NEXT_PUBLIC_*` | 화면용 값 (`NEXT_PUBLIC_API_BASE_URL` 은 비우면 `/api`, 지도·RealGrid 키는 비우면 화면에 안내만 표시) |
+
 4. 저장소 Variables 에 `MOBILE_SERVER_URL` 을 등록하면 모바일 앱 빌드가 그 주소를 엽니다.
 
-```
-Actions › Deploy › Run workflow (staging | production)
-  └ build   : 고른 Environment 의 Variables 로 pnpm build → .next 를 아티팩트 next-build 로 업로드 (.next/cache 제외, 7일)
-  └ deploy  : 코드 checkout + next-build 내려받기 → (TODO) 서버로 보내고 재시작
+키 파일(`deploy_key`)은 Secret 에 등록한 뒤 PC 에서 지웁니다.
+
+#### 서버에서 직접 배포하기 (Actions 없이)
+
+스크립트는 서버에서 손으로도 실행할 수 있습니다.
+
+```bash
+cd ~/react_test
+git pull
+bash scripts/deploy/docker.sh                 # docker 방식
+
+# node 방식은 빌드 결과를 .next.deploy 로 준비한 뒤 실행
+pnpm install --frozen-lockfile && pnpm build && rm -rf .next.deploy && mv .next .next.deploy
+bash scripts/deploy/node.sh
 ```
 
-> **현재 `deploy` 단계는 기초 틀입니다.** `deploy.yml` 의 `TODO - 배포 단계 구현` 단계를 실제 방식으로 바꿔야 배포됩니다. Docker 를 쓴다면 SSH 로 서버에 접속해 `git pull && docker compose --env-file .env.production.local up -d --build` 를 실행하는 것이 가장 간단합니다.
+`HEALTH_TIMEOUT=300 bash scripts/deploy/docker.sh` 처럼 상태 확인 대기 시간(초)을 바꿀 수 있고, node 방식은 `PM2_APP_NAME` 으로 pm2 앱 이름을 바꿀 수 있습니다.

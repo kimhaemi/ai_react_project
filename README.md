@@ -183,17 +183,30 @@ Express 서버가 `/api` 아래에서 동작합니다 (`server/`).
 배포 방법은 **[DEPLOY.md](DEPLOY.md)** 에 따로 정리했습니다 (Docker 설치, 빌드·실행·롤백, 운영 시 주의, GitHub Actions).
 
 ```bash
-# 요약: Docker 로 운영 실행
+# 요약 1) 서버에서 직접 Docker 로 운영 실행
 pnpm makeenv production                                   # .env.production.local 만든 뒤 값 수정
 docker compose --env-file .env.production.local up -d --build
 ```
+
+```
+# 요약 2) GitHub Actions 로 배포 (수동 실행만, 푸시로는 실행 안 됨)
+Actions › Deploy › Run workflow
+  ├ environment : staging / production
+  └ method      : docker (서버에서 이미지 빌드·교체) / node (Actions 에서 빌드 → pm2 재시작)
+  → SSH 로 서버 접속 → 배포할 커밋으로 맞춤 → scripts/deploy/<방식>.sh
+  → 상태 확인(/api/health) 실패 시 이전 버전으로 자동 되돌림
+```
+
+처음 쓰기 전에 서버 준비(git clone, `.env.production.local`)와 GitHub Environment 설정(Secrets `DEPLOY_HOST`·`DEPLOY_USER`·`DEPLOY_SSH_KEY`·`DEPLOY_KNOWN_HOSTS`, Variables `DEPLOY_PATH`)이 필요합니다 → [DEPLOY.md › 배포 워크플로](DEPLOY.md#배포-워크플로).
 
 | 파일 | 하는 일 |
 |---|---|
 | `Dockerfile`, `compose.yaml`, `.dockerignore` | 이미지 빌드 / 운영 실행 (`data/`·`uploads/` 는 볼륨) |
 | `pnpm-workspace.yaml` | 설치 스크립트 허용 목록 (`esbuild`). 없으면 새로 `pnpm install` 할 때 실패 |
 | `.github/workflows/ci.yml` | PR·수동 실행 때 lint · 타입 검사 · 빌드 (푸시만으로는 실행 안 됨) |
-| `.github/workflows/deploy.yml` | 수동 배포 (staging / production, 배포 단계는 아직 TODO) |
+| `.github/workflows/deploy.yml` | 수동 배포 (staging / production × docker / node) |
+| `.github/actions/ssh-setup/` | 배포 서버 SSH 접속 준비 (키·호스트 키 확인) |
+| `scripts/deploy/remote.sh`, `docker.sh`, `node.sh` | 서버에서 실행되는 배포 스크립트. 실패하면 이전 버전으로 되돌림. 서버에서 손으로도 실행 가능 |
 
 ## 모바일 (웹앱 · 안드로이드 · iOS)
 
@@ -237,12 +250,14 @@ src/
 └── types/              공용 타입
 server/                 API 서버 (Express, /api/*) + Next 를 함께 띄우는 진입점 (index.ts)
 scripts/                makeenv.mjs (.env 생성), tui-grid-css.mjs (TOAST UI Grid CSS 정리)
+└── deploy/             서버 배포 스크립트 (remote.sh 진입점, docker.sh, node.sh) → DEPLOY.md
 mobile/                 안드로이드·iOS 앱 (Capacitor, 별도 pnpm 프로젝트) → mobile/README.md
 data/, uploads/         로컬 저장 데이터 (git 제외, Docker 에서는 볼륨)
 Dockerfile, compose.yaml, .dockerignore   Docker 배포 → DEPLOY.md
 .github/
 ├── workflows/          CI · 배포 · PR 제목 검사 · 모바일 빌드 → DEPLOY.md 참고
 ├── actions/setup/      공통 준비 단계 (pnpm + Node + 의존성 설치)
+├── actions/ssh-setup/  배포 서버 SSH 접속 준비 (deploy.yml 에서 사용)
 └── dependabot.yml      의존성 업데이트 PR 자동 생성
 ```
 
