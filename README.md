@@ -10,6 +10,8 @@ Next.js(App Router) + React + TypeScript 로 만든 관리 화면입니다. 화�
 - [그리드 비교](#그리드-비교)
 - [지도](#지도)
 - [API](#api)
+- [가계부](#가계부)
+- [CI · 배포](#ci--배포)
 - [모바일](#모바일-웹앱--안드로이드--ios)
 - [폴더 구조](#폴더-구조)
 - [개발 가이드](#개발-가이드)
@@ -26,7 +28,8 @@ Next.js(App Router) + React + TypeScript 로 만든 관리 화면입니다. 화�
 | 지도 | 카카오맵 JavaScript SDK, Google Maps JavaScript API, 네이버 지도 API v3 (모두 스크립트로 불러옴, 패키지 없음) |
 | 비교용 그리드 | TOAST UI Grid, RealGrid2, Glide Data Grid, RevoGrid, Tabulator, TanStack Table, MUI X DataGrid |
 | 모바일 | PWA, Capacitor (안드로이드·iOS) |
-| 패키지 매니저 | pnpm |
+| 패키지 매니저 | pnpm (CI: pnpm 12, Node 24) |
+| CI / 배포 | Docker (Compose), GitHub Actions (`.github/`), Dependabot |
 
 > 이 프로젝트의 Next.js 는 학습 데이터와 API·규칙이 다를 수 있습니다. 코드를 쓰기 전에 `node_modules/next/dist/docs/` 의 해당 문서를 확인하세요 ([AGENTS.md](AGENTS.md)).
 
@@ -43,7 +46,8 @@ pnpm lint
 | 스크립트 | 하는 일 |
 |---|---|
 | `pnpm dev` | `server/index.ts` 를 tsx watch 로 실행 (Next 개발 서버 + API) |
-| `pnpm build` / `pnpm start` | 운영 빌드 / 운영 서버 실행 |
+| `pnpm build` / `pnpm start` | 운영 빌드 / 운영 서버 실행 (`NODE_ENV=production tsx server/index.ts`) |
+| `pnpm lint` / `pnpm exec tsc --noEmit` | ESLint / 타입 검사 (CI 와 같은 검사) |
 | `pnpm makeenv [local\|development\|production]` | `.env.example` 로 `.env.*.local` 생성 (기존 값 유지, 새 항목만 추가) |
 | `node scripts/tui-grid-css.mjs` | TOAST UI Grid CSS 정리본 다시 만들기 (tui-grid 업그레이드 후 실행, [아래](#그리드-비교) 참고) |
 
@@ -54,6 +58,7 @@ pnpm lint
 | 변수 | 기본값 | 설명 |
 |---|---|---|
 | `PORT` | `3200` | 화면 + API 포트 |
+| `HOST` | `0.0.0.0` | 서버가 받을 주소 (프록시 뒤에서만 받으려면 `127.0.0.1`) |
 | `NEXT_PUBLIC_API_BASE_URL` | `/api` | API 주소 (같은 서버면 그대로) |
 | `NEXT_PUBLIC_API_TIMEOUT` | `10000` | API 요청 제한 시간(ms) |
 | `NEXT_PUBLIC_REALGRID_LICENSE` | (비어 있음) | RealGrid2 라이선스 키. [개발용 키 발급](https://service.realgrid.com/start) (도메인 단위). 비우면 RealGrid2 화면에 안내만 표시 |
@@ -173,6 +178,23 @@ Express 서버가 `/api` 아래에서 동작합니다 (`server/`).
 }
 ```
 
+## CI · 배포
+
+배포 방법은 **[DEPLOY.md](DEPLOY.md)** 에 따로 정리했습니다 (Docker 설치, 빌드·실행·롤백, 운영 시 주의, GitHub Actions).
+
+```bash
+# 요약: Docker 로 운영 실행
+pnpm makeenv production                                   # .env.production.local 만든 뒤 값 수정
+docker compose --env-file .env.production.local up -d --build
+```
+
+| 파일 | 하는 일 |
+|---|---|
+| `Dockerfile`, `compose.yaml`, `.dockerignore` | 이미지 빌드 / 운영 실행 (`data/`·`uploads/` 는 볼륨) |
+| `pnpm-workspace.yaml` | 설치 스크립트 허용 목록 (`esbuild`). 없으면 새로 `pnpm install` 할 때 실패 |
+| `.github/workflows/ci.yml` | 푸시·PR 마다 lint · 타입 검사 · 빌드 |
+| `.github/workflows/deploy.yml` | 수동 배포 (staging / production, 배포 단계는 아직 TODO) |
+
 ## 모바일 (웹앱 · 안드로이드 · iOS)
 
 같은 화면을 모바일 웹앱(홈 화면 설치)과 안드로이드·iOS 앱으로도 씁니다. 설정·실행·롤백 방법은 [mobile/README.md](mobile/README.md) 를 참고하세요.
@@ -213,10 +235,15 @@ src/
 ├── lib/                API 클라이언트(axios), 날짜·다운로드 등 헬퍼
 ├── mobile/             모바일 웹앱(PWA) — 앱 이름·색, 서비스 워커 등록
 └── types/              공용 타입
-server/                 API 서버 (Express, /api/*)
+server/                 API 서버 (Express, /api/*) + Next 를 함께 띄우는 진입점 (index.ts)
 scripts/                makeenv.mjs (.env 생성), tui-grid-css.mjs (TOAST UI Grid CSS 정리)
 mobile/                 안드로이드·iOS 앱 (Capacitor, 별도 pnpm 프로젝트) → mobile/README.md
-data/, uploads/         로컬 저장 데이터 (git 제외)
+data/, uploads/         로컬 저장 데이터 (git 제외, Docker 에서는 볼륨)
+Dockerfile, compose.yaml, .dockerignore   Docker 배포 → DEPLOY.md
+.github/
+├── workflows/          CI · 배포 · PR 제목 검사 · 모바일 빌드 → DEPLOY.md 참고
+├── actions/setup/      공통 준비 단계 (pnpm + Node + 의존성 설치)
+└── dependabot.yml      의존성 업데이트 PR 자동 생성
 ```
 
 ## 개발 가이드
@@ -305,4 +332,5 @@ src/css/
   - 독립 훅은 `hooks/` 에 파일로, Provider 의 context 를 쓰는 훅(useToast, useDialog, useLoading, useI18n, useAuth)은 Provider 옆에 두고 `hooks/index.ts` 에서 다시 내보냅니다.
   - `components/ui`, `lib` 안에서는 순환 참조를 피하려고 `@/hooks` 대신 개별 파일(`@/hooks/useDismiss` 등)을 import 합니다.
 - 그리드·차트는 용량이 커서 `@/components/ui` 에서 한꺼번에 내보내지 않습니다. 필요한 화면에서만 `@/components/ui/grid`, `@/components/ui/chart` 로 불러옵니다.
-- 커밋 메시지는 `type(범위): 한글 요약` 형식입니다 (`feat`, `fix`, `refactor`, `docs`, `chore`).
+- 커밋 메시지와 PR 제목은 `type(범위): 한글 요약` 형식입니다 (`feat`, `fix`, `refactor`, `style`, `docs`, `test`, `chore`, `ci`, `build`, `perf`, `revert`). PR 제목은 CI 가 검사합니다.
+- 작업 브랜치는 `dev` 기준입니다. Dependabot PR 도 `dev` 로 들어옵니다.
