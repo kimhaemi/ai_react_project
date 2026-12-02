@@ -2,10 +2,8 @@
 # 검사 항목을 추가하려면 reusable-xxx.yml 을 만들고 아래 jobs 에 한 줄 추가.
 name: CI
 
+# 푸시할 때는 실행하지 않음 (PR 과 수동 실행만)
 on:
-  push:
-    branches: [dev, main]
-    paths-ignore: ["**.md", "mobile/**"]
   pull_request:
     branches: [dev, main]
     paths-ignore: ["**.md", "mobile/**"]

@@ -1,11 +1,8 @@
 # 안드로이드 앱(Capacitor 껍데기) 디버그 APK 빌드
-# mobile/ 아래가 바뀔 때만 실행. 서명된 릴리스 빌드는 keystore 를 secrets 에 등록한 뒤 별도 job 으로 추가.
+# mobile/ 아래가 바뀐 PR 과 수동 실행 때만 실행 (푸시할 때는 실행하지 않음). 서명된 릴리스 빌드는 keystore 를 secrets 에 등록한 뒤 별도 job 으로 추가.
 name: Mobile - Android
 
 on:
-  push:
-    branches: [dev, main]
-    paths: ["mobile/**", ".github/workflows/mobile-android.yml"]
   pull_request:
     paths: ["mobile/**", ".github/workflows/mobile-android.yml"]
   workflow_dispatch:

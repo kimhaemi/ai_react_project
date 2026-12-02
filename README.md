@@ -192,7 +192,7 @@ docker compose --env-file .env.production.local up -d --build
 |---|---|
 | `Dockerfile`, `compose.yaml`, `.dockerignore` | 이미지 빌드 / 운영 실행 (`data/`·`uploads/` 는 볼륨) |
 | `pnpm-workspace.yaml` | 설치 스크립트 허용 목록 (`esbuild`). 없으면 새로 `pnpm install` 할 때 실패 |
-| `.github/workflows/ci.yml` | 푸시·PR 마다 lint · 타입 검사 · 빌드 |
+| `.github/workflows/ci.yml` | PR·수동 실행 때 lint · 타입 검사 · 빌드 (푸시만으로는 실행 안 됨) |
 | `.github/workflows/deploy.yml` | 수동 배포 (staging / production, 배포 단계는 아직 TODO) |
 
 ## 모바일 (웹앱 · 안드로이드 · iOS)

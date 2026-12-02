@@ -125,16 +125,17 @@ pnpm start                            # http://<서버>:3200
 
 | 워크플로 | 언제 | 하는 일 |
 |---|---|---|
-| `ci.yml` (CI) | `dev`·`main` 푸시 / PR (`*.md`, `mobile/**` 만 바뀌면 건너뜀), 수동 | lint · 타입 검사 → 둘 다 통과하면 `next build` |
+| `ci.yml` (CI) | `dev`·`main` 대상 PR (`*.md`, `mobile/**` 만 바뀌면 건너뜀), 수동 | lint · 타입 검사 → 둘 다 통과하면 `next build` |
 | `deploy.yml` (Deploy) | **수동 실행만** (Actions › Deploy › Run workflow) | `staging` / `production` 중 고른 환경으로 빌드 후 배포 |
 | `pr-title.yml` (PR Title) | PR 열기·수정 | PR 제목이 `type(범위): 요약` 형식인지 검사 (한글 허용) |
-| `mobile-android.yml` | `mobile/**` 바뀔 때, 수동 | 디버그 APK 빌드 → 아티팩트 `app-debug-apk` (7일 보관) |
+| `mobile-android.yml` | `mobile/**` 바뀐 PR, 수동 | 디버그 APK 빌드 → 아티팩트 `app-debug-apk` (7일 보관) |
 | `mobile-ios.yml` | 수동 실행만 (macOS 러너 비용) | 서명 없이 시뮬레이터용 컴파일만 확인 |
 | `dependabot.yml` | 주 1회 / 월 1회 | 의존성 업데이트 PR 을 `dev` 로 생성 (`chore(deps)`, `chore(deps-mobile)`, `ci`) |
 
 - 검사 단계는 `reusable-lint.yml`, `reusable-typecheck.yml`, `reusable-build.yml` 로 나눠 두고 `ci.yml`·`deploy.yml` 에서 불러 씁니다. 검사를 추가하려면 `reusable-<이름>.yml` 을 만들고 `ci.yml` 의 `jobs` 에 한 줄 추가하세요.
 - pnpm·Node 설치와 `pnpm install --frozen-lockfile` 은 공통 액션 `.github/actions/setup` 이 합니다. **`pnpm-lock.yaml` 을 함께 커밋해야** CI 가 통과합니다.
-- 같은 브랜치에 새 커밋이 오면 진행 중인 CI 는 취소되고, 같은 환경으로의 배포는 취소하지 않고 순서대로 기다립니다.
+- **푸시만으로는 아무 워크플로도 실행되지 않습니다.** 검사는 PR 을 열거나 Actions 에서 직접 실행할 때, 배포는 Actions › Deploy 에서 직접 실행할 때만 돕니다.
+- 같은 PR 에 새 커밋이 오면 진행 중인 CI 는 취소되고, 같은 환경으로의 배포는 취소하지 않고 순서대로 기다립니다.
 
 ### 배포 워크플로
 
