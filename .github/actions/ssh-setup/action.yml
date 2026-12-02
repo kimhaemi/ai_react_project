@@ -1,0 +1,57 @@
+# 배포 서버 SSH 접속 준비: 키·known_hosts 저장, "deploy" 라는 이름으로 접속하도록 ~/.ssh/config 작성
+# 사용 후에는 ssh deploy '명령' / rsync -e ssh ... deploy:경로 로 접속
+# 비밀값은 composite action 에서 직접 읽을 수 없어 inputs 로 받음
+name: SSH setup
+description: 배포 서버 SSH 접속 준비
+
+inputs:
+  host:
+    description: 서버 주소
+    required: true
+  user:
+    description: 접속 계정
+    required: true
+  port:
+    description: SSH 포트
+    default: "22"
+  private-key:
+    description: SSH 개인 키 (내용)
+    required: true
+  known-hosts:
+    description: 서버 호스트 키 (ssh-keyscan 결과). 가짜 서버로 접속하는 것을 막음
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: SSH 키·설정 작성
+      shell: bash
+      env:
+        SSH_HOST: ${{ inputs.host }}
+        SSH_USER: ${{ inputs.user }}
+        SSH_PORT: ${{ inputs.port }}
+        SSH_KEY: ${{ inputs.private-key }}
+        SSH_KNOWN_HOSTS: ${{ inputs.known-hosts }}
+      run: |
+        for name in SSH_HOST SSH_USER SSH_KEY SSH_KNOWN_HOSTS; do
+          if [ -z "${!name}" ]; then
+            echo "::error::배포 설정 누락: $name 에 해당하는 Secret 이 비어 있습니다 (DEPLOY.md › 배포 워크플로 참고)"
+            exit 1
+          fi
+        done
+        install -d -m 700 ~/.ssh
+        printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+        chmod 600 ~/.ssh/id_deploy
+        printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+        cat > ~/.ssh/config <<CONF
+        Host deploy
+          HostName $SSH_HOST
+          User $SSH_USER
+          Port ${SSH_PORT:-22}
+          IdentityFile ~/.ssh/id_deploy
+          IdentitiesOnly yes
+          StrictHostKeyChecking yes
+          ServerAliveInterval 30
+        CONF
+        chmod 600 ~/.ssh/config
+        ssh deploy 'echo "SSH 접속 확인: $(hostname)"'

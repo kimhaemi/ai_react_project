@@ -1,7 +1,11 @@
-# 배포 (기초 틀). 수동 실행만 허용.
-# 1) 저장소 Settings > Environments 에 staging / production 을 만들고
-#    Variables(NEXT_PUBLIC_*) · Secrets(서버 접속 정보 등)를 등록
-# 2) 아래 deploy job 의 "TODO" 단계를 실제 배포 방식(SSH, Docker, 클라우드 등)으로 교체
+# 배포. 수동 실행만 허용 (Actions › Deploy › Run workflow).
+# 실행할 때 고르는 것
+#   environment : staging / production  (GitHub Environment — 값·비밀·승인자를 환경별로 따로 둠)
+#   method      : docker — 서버에서 docker compose 로 이미지 빌드·교체 (scripts/deploy/docker.sh)
+#                 node   — 여기서 next build 후 결과만 서버로 보내고 pm2 로 재시작 (scripts/deploy/node.sh)
+# 어느 쪽이든 서버의 프로젝트 폴더를 "이 워크플로를 실행한 커밋"으로 맞춘 뒤 스크립트를 실행하고,
+# 상태 확인(/api/health)에 실패하면 이전 버전으로 되돌림.
+# 처음 한 번 해야 할 설정은 DEPLOY.md › 배포 워크플로 참고.
 name: Deploy
 
 on:
@@ -12,6 +16,11 @@ on:
         type: choice
         options: [staging, production]
         default: staging
+      method:
+        description: 배포 방식 (docker = Docker Compose, node = Node + pm2)
+        type: choice
+        options: [docker, node]
+        default: docker
 
 # 같은 환경에 동시에 배포하지 않음 (진행 중인 배포는 취소하지 않고 대기)
 concurrency:
@@ -22,16 +31,19 @@ permissions:
   contents: read
 
 jobs:
+  # ---------- 일반(node) 방식: GitHub 에서 빌드 ----------
   build:
+    if: inputs.method == 'node'
     uses: ./.github/workflows/reusable-build.yml
     with:
       upload-artifact: true
       environment: ${{ inputs.environment }}
 
-  deploy:
+  deploy-node:
+    if: inputs.method == 'node'
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     environment: ${{ inputs.environment }}
     steps:
       - uses: actions/checkout@v4
@@ -39,11 +51,72 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: next-build
-          path: .next
+          path: next-build
 
-      - name: TODO - 배포 단계 구현
+      - uses: ./.github/actions/ssh-setup
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          user: ${{ secrets.DEPLOY_USER }}
+          port: ${{ vars.DEPLOY_SSH_PORT || '22' }}
+          private-key: ${{ secrets.DEPLOY_SSH_KEY }}
+          known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+
+      # 실행 중인 .next 는 건드리지 않고 옆 폴더(.next.deploy)로 먼저 올림 → 스크립트가 바꿔 끼움
+      - name: 빌드 결과 업로드 (.next → .next.deploy)
+        env:
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
         run: |
-          echo "배포 대상: ${{ inputs.environment }}"
-          echo "커밋: ${{ github.sha }}"
-          echo "여기에 실제 배포 명령을 넣으세요. (예: rsync/ssh 로 서버 전송 후 pnpm start 재시작)"
-          ls -la .next
+          : "${DEPLOY_PATH:?Variables 에 DEPLOY_PATH(서버의 프로젝트 폴더)를 등록하세요}"
+          rsync -az --delete next-build/ "deploy:$DEPLOY_PATH/.next.deploy/"
+
+      - name: 서버 코드 갱신 + 재시작 (scripts/deploy/node.sh)
+        env:
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+        run: |
+          ssh deploy "bash -s -- $(printf '%q ' "$DEPLOY_PATH" "$GITHUB_SHA" node)" < scripts/deploy/remote.sh
+
+  # ---------- docker 방식: 서버에서 이미지 빌드 ----------
+  deploy-docker:
+    if: inputs.method == 'docker'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/ssh-setup
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          user: ${{ secrets.DEPLOY_USER }}
+          port: ${{ vars.DEPLOY_SSH_PORT || '22' }}
+          private-key: ${{ secrets.DEPLOY_SSH_KEY }}
+          known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+
+      # Environment Variables 에 등록한 NEXT_PUBLIC_* 를 서버의 .env.deploy 로 보냄
+      # (비어 있는 값은 빼서, 서버의 .env.production.local 값을 덮어쓰지 않게 함)
+      - name: 빌드 값 전달 (.env.deploy)
+        env:
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+          NEXT_PUBLIC_API_BASE_URL: ${{ vars.NEXT_PUBLIC_API_BASE_URL }}
+          NEXT_PUBLIC_API_TIMEOUT: ${{ vars.NEXT_PUBLIC_API_TIMEOUT }}
+          NEXT_PUBLIC_REALGRID_LICENSE: ${{ vars.NEXT_PUBLIC_REALGRID_LICENSE }}
+          NEXT_PUBLIC_KAKAO_MAP_KEY: ${{ vars.NEXT_PUBLIC_KAKAO_MAP_KEY }}
+          NEXT_PUBLIC_GOOGLE_MAP_KEY: ${{ vars.NEXT_PUBLIC_GOOGLE_MAP_KEY }}
+          NEXT_PUBLIC_GOOGLE_MAP_ID: ${{ vars.NEXT_PUBLIC_GOOGLE_MAP_ID }}
+          NEXT_PUBLIC_NAVER_MAP_KEY: ${{ vars.NEXT_PUBLIC_NAVER_MAP_KEY }}
+        run: |
+          : "${DEPLOY_PATH:?Variables 에 DEPLOY_PATH(서버의 프로젝트 폴더)를 등록하세요}"
+          {
+            echo "# GitHub Actions(Deploy)가 만든 파일. 직접 고치지 마세요. ($GITHUB_SHA)"
+            for name in NEXT_PUBLIC_API_BASE_URL NEXT_PUBLIC_API_TIMEOUT NEXT_PUBLIC_REALGRID_LICENSE \
+                        NEXT_PUBLIC_KAKAO_MAP_KEY NEXT_PUBLIC_GOOGLE_MAP_KEY NEXT_PUBLIC_GOOGLE_MAP_ID NEXT_PUBLIC_NAVER_MAP_KEY; do
+              if [ -n "${!name}" ]; then echo "$name=${!name}"; fi
+            done
+          } > env.deploy
+          scp -q env.deploy "deploy:$DEPLOY_PATH/.env.deploy"
+
+      - name: 서버 코드 갱신 + 이미지 빌드·교체 (scripts/deploy/docker.sh)
+        env:
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+        run: |
+          ssh deploy "bash -s -- $(printf '%q ' "$DEPLOY_PATH" "$GITHUB_SHA" docker)" < scripts/deploy/remote.sh
